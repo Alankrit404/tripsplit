@@ -91,6 +91,10 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 | --- | --- |
 | ![Report](docs/screenshots/report.png) | ![Mobile](docs/screenshots/mobile.png) |
 
+| Route builder |
+| --- |
+| ![Route builder](docs/screenshots/route.png) |
+
 ---
 
 ## How the money works
