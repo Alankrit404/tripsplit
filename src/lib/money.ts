@@ -3,18 +3,25 @@
  * Never use floating point for balances or splits.
  */
 
+export class MoneyError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "MoneyError";
+  }
+}
+
 export function parseAmountToMinor(input: string | number): number {
   const raw = String(input).trim().replace(/,/g, "").replace(/[₹$€£]/g, "");
   if (!/^\d+(\.\d{1,2})?$/.test(raw)) {
-    throw new Error("Enter a valid amount with up to 2 decimal places");
+    throw new MoneyError("Enter a valid amount with up to 2 decimal places");
   }
   const [whole, fraction = ""] = raw.split(".");
   const minor = Number(whole) * 100 + Number((fraction + "00").slice(0, 2));
   if (!Number.isSafeInteger(minor) || minor <= 0) {
-    throw new Error("Amount must be greater than zero");
+    throw new MoneyError("Amount must be greater than zero");
   }
   if (minor > 100_000_000_00) {
-    throw new Error("Amount is too large");
+    throw new MoneyError("Amount is too large");
   }
   return minor;
 }
@@ -59,12 +66,12 @@ export function splitEqual(totalMinor: number, count: number): number[] {
 
 /** Validate exact shares: positive/zero integers that add up to the total. */
 export function validateExactShares(totalMinor: number, shares: number[]): void {
-  if (shares.length === 0) throw new Error("Select at least one participant");
+  if (shares.length === 0) throw new MoneyError("Select at least one participant");
   if (shares.some((share) => !Number.isInteger(share) || share < 0)) {
-    throw new Error("Each share must be a valid amount");
+    throw new MoneyError("Each share must be a valid amount");
   }
   const sum = shares.reduce((acc, share) => acc + share, 0);
   if (sum !== totalMinor) {
-    throw new Error("Exact shares must add up to the total amount");
+    throw new MoneyError("Exact shares must add up to the total amount");
   }
 }

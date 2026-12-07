@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError, type ZodType } from "zod";
+import { MoneyError } from "@/lib/money";
 
 export class ApiError extends Error {
   status: number;
@@ -28,6 +29,9 @@ export async function handle(fn: () => Promise<Response>): Promise<Response> {
     }
     if (error instanceof ZodError) {
       return fail(error.issues[0]?.message ?? "Invalid input", 400);
+    }
+    if (error instanceof MoneyError) {
+      return fail(error.message, 400);
     }
     console.error("[api]", error);
     return fail("Something went wrong. Please try again.", 500);
