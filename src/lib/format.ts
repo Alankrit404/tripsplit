@@ -79,7 +79,8 @@ export function daysBetween(startDate: string, endDate: string): string[] {
 
 export function relativeDayLabel(date: string, startDate: string): string {
   const start = dateOnlyToDate(startDate).getTime();
-  const target = dateOnlyToDate(date).getTime();
+  const targetKey = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : dayKey(date);
+  const target = dateOnlyToDate(targetKey).getTime();
   const diff = Math.round((target - start) / 86_400_000) + 1;
   return `Day ${diff}`;
 }

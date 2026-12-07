@@ -8,7 +8,6 @@ import {
   payments,
   stops,
   tripMembers,
-  trips,
   users,
 } from "@/lib/db/schema";
 import { computeBalances } from "@/lib/ledger";
@@ -260,5 +259,3 @@ export async function buildTripState(access: TripAccess): Promise<TripState> {
     serverTime: new Date().toISOString(),
   };
 }
-
-export type { ExpenseCategory };
