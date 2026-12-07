@@ -25,7 +25,7 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 ## Features
 
 ### Route planning
-- Any number of stops, drag-free reordering with optimistic updates.
+- Any number of stops, one-tap reordering with optimistic updates.
 - Per-leg travel mode: car, bus, train, flight, bike, walk; distance and notes.
 - Geocoding via OpenStreetMap Nominatim (proxied server-side, no API key).
 - Leaflet route map with numbered stops, automatically fitted bounds.
@@ -163,6 +163,8 @@ The demo trip (5 people, 12 expenses, ₹37,350) settles in **4 transfers**:
 - Settlement ignores zero balances and never emits self-transfers.
 - Deleting a stop recomputes leg positions and removes orphaned legs.
 - Reordering validates the full stop set and bumps the trip version.
+- Reorders are serialised with a row lock and a version check; a simultaneous edit gets a 409 and a refresh prompt instead of overwriting the route.
+- Expense create, edit and delete run in database transactions, so concurrent adds cannot corrupt shares or totals.
 - Duplicate join attempts are idempotent; joining a trip you are already in returns the existing membership.
 - Session cookies are HttpOnly, SameSite=Lax, signed JWTs; all write routes re-check membership and role.
 
@@ -298,6 +300,8 @@ The app is deployed on Vercel with a Neon Postgres database.
 4. Run `npm run db:push` and `npm run db:seed` once against the production database.
 
 No secrets are committed. `.env.local` is gitignored; `.env.example` documents the required variables.
+
+`vercel.json` pins functions to `sin1` (Singapore) so they run next to the Neon database (`ap-southeast-1`). API round trips stay at a few hundred milliseconds instead of crossing to the default US region.
 
 ---
 

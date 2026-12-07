@@ -13,7 +13,7 @@ import {
 import { db } from "@/lib/db";
 import { tripMembers, trips } from "@/lib/db/schema";
 import { getCurrentUser } from "@/lib/auth";
-import { formatDateShort, relativeDayLabel } from "@/lib/format";
+import { formatDateShort, dayKey, relativeDayLabel } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import type { TripSummary } from "@/lib/types";
 import { Badge, Card } from "@/components/ui";
@@ -203,6 +203,17 @@ export default async function DashboardPage() {
 
 function TripCard({ trip }: { trip: TripSummary }) {
   const isClosed = trip.status === "closed";
+  const today = dayKey(new Date());
+  const isUpcoming = today < trip.startDate;
+  const isComplete = today > trip.endDate;
+  const phaseLabel = isClosed
+    ? "View report"
+    : isUpcoming
+      ? "Upcoming"
+      : isComplete
+        ? "Settle up"
+        : relativeDayLabel(new Date().toISOString(), trip.startDate);
+  const statusLabel = isClosed ? "Closed" : isComplete ? "Settle up" : isUpcoming ? "Upcoming" : "Active";
   return (
     <Link
       href={`/trips/${trip.id}`}
@@ -221,8 +232,8 @@ function TripCard({ trip }: { trip: TripSummary }) {
             </span>
           </p>
         </div>
-        <Badge tone={isClosed ? "coral" : "green"}>
-          {isClosed ? "Closed" : "Active"}
+        <Badge tone={isClosed ? "coral" : isComplete ? "gold" : isUpcoming ? "neutral" : "green"}>
+          {statusLabel}
         </Badge>
       </div>
 
@@ -257,7 +268,7 @@ function TripCard({ trip }: { trip: TripSummary }) {
           ) : null}
         </div>
         <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal">
-          {isClosed ? "View report" : relativeDayLabel(trip.startDate, trip.startDate)}
+          {phaseLabel}
           <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
         </span>
       </div>

@@ -150,7 +150,7 @@ export default async function LandingPage() {
               <div className="rounded-[28px] border border-line bg-white p-5 shadow-[0_30px_80px_-40px_rgba(20,35,31,0.45)] sm:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">Live trip</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">Demo trip</p>
                     <p className="font-display text-2xl leading-tight">Rajasthan Roadtrip</p>
                   </div>
                   <Badge tone="green" className="gap-1"><span className="size-1.5 rounded-full bg-emerald-500" /> Active</Badge>
