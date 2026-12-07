@@ -110,6 +110,17 @@ export function RouteTab({
           const leg = legsByFrom.get(stop.id);
           const isFirst = index === 0;
           const isLast = index === state.stops.length - 1;
+          const stayMin =
+            stop.arriveAt && stop.departAt
+              ? Math.round(
+                  (new Date(stop.departAt).getTime() - new Date(stop.arriveAt).getTime()) /
+                    60_000,
+                )
+              : null;
+          const stayLabel =
+            stayMin !== null && stayMin >= 0
+              ? `${Math.floor(stayMin / 60)}h${stayMin % 60 ? ` ${stayMin % 60}m` : ""}`
+              : null;
           return (
             <div key={stop.id}>
               <div className="relative flex gap-3">
@@ -156,6 +167,11 @@ export function RouteTab({
                             <span className="inline-flex items-center gap-1">
                               <Clock className="size-3" /> out{" "}
                               {formatDateTime(stop.departAt)}
+                            </span>
+                          ) : null}
+                          {stayLabel ? (
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="size-3" /> stay {stayLabel}
                             </span>
                           ) : null}
                         </p>

@@ -29,7 +29,7 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 - Per-leg travel mode: car, bus, train, flight, bike, walk; distance and notes.
 - Geocoding via OpenStreetMap Nominatim (proxied server-side, no API key).
 - Leaflet route map with numbered stops, automatically fitted bounds.
-- Dates, arrival/departure times and free-text notes per stop.
+- Dates, arrival/departure times, computed duration of stay and free-text notes per stop.
 
 ### Expenses
 - Equal or exact splits, entered in rupees and stored in paise.
@@ -59,6 +59,23 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 - Demo persona switcher on the seeded trip.
 
 ---
+
+## Extra features beyond the brief
+
+- **Demo persona switcher** — try the trip as any member, including the late joiner and the person who left.
+- **Live route map** with numbered stops and a dashed route line, plus server-side geocoding through OpenStreetMap.
+- **Payment ledger** — record real transfers and see them applied to balances, with payment history.
+- **Minimum-transaction settlement plan**, copyable to the group chat.
+- **Activity feed** — every add, edit, delete, join, leave and payment is attributed.
+- **CSV export and a print/PDF report layout.**
+- **Search, category and member filters** on expenses.
+- **Optimistic updates** for the actor and background polling for everyone else, with a visible sync indicator.
+- **Admin overrides** per share, recorded on the split row.
+- **Computed stop duration**, leg distance/time/cost and daily spend totals.
+- **Reseedable demo data** with a one-click demo session.
+
+---
+
 
 ## Screenshots
 
