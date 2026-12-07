@@ -17,7 +17,6 @@ import { formatDateShort, dayKey, relativeDayLabel } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import type { TripSummary } from "@/lib/types";
 import { Badge, Card } from "@/components/ui";
-import { Avatar } from "@/components/ui";
 import { Logo } from "@/components/logo";
 import { AccountMenu } from "@/components/account-menu";
 import { DemoButton } from "@/components/demo-button";
@@ -251,22 +250,9 @@ function TripCard({ trip }: { trip: TripSummary }) {
       </div>
 
       <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
-        <div className="flex -space-x-2">
-          {Array.from({ length: Math.min(trip.memberCount, 4) }).map((_, index) => (
-            <Avatar
-              key={index}
-              name={String.fromCharCode(65 + index)}
-              color={["teal", "coral", "amber", "indigo"][index]}
-              size="xs"
-              className="ring-2 ring-white"
-            />
-          ))}
-          {trip.memberCount > 4 ? (
-            <span className="grid size-6 place-items-center rounded-full bg-sand-dark text-[9px] font-bold text-ink-soft ring-2 ring-white">
-              +{trip.memberCount - 4}
-            </span>
-          ) : null}
-        </div>
+        <span className="text-[11px] text-ink-soft">
+          {trip.role === "admin" ? "You manage this trip" : "You're on this trip"}
+        </span>
         <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal">
           {phaseLabel}
           <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
