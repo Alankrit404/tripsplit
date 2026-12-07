@@ -200,6 +200,7 @@ export default async function LandingPage() {
                     { from: "Karan", to: "Aman", amount: "₹4,112.50" },
                     { from: "Ishaan", to: "Aman", amount: "₹3,512.50" },
                     { from: "Neha", to: "Aman", amount: "₹650" },
+                    { from: "Riya", to: "Aman", amount: "₹362.50" },
                   ].map((payment) => (
                     <div key={`${payment.from}-${payment.to}`} className="flex items-center justify-between rounded-xl bg-teal-soft/60 px-3 py-2.5">
                       <div className="flex items-center gap-2 text-xs font-medium text-ink">
