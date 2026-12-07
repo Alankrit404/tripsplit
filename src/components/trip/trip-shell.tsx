@@ -304,9 +304,11 @@ export function TripShell({ initialState }: { initialState: TripState }) {
         <div className="mt-6 flex flex-col items-center justify-between gap-1 border-t border-line/70 pt-4 text-[10px] text-ink-soft sm:flex-row">
           <span>
             {state.me.name} · {state.me.role === "admin" ? "Admin" : "Member"} ·{" "}
-            {dayKey(new Date()) > state.trip.endDate
-              ? "Trip complete"
-              : relativeDayLabel(new Date().toISOString(), state.trip.startDate)}
+            {dayKey(new Date()) < state.trip.startDate
+              ? "Upcoming trip"
+              : dayKey(new Date()) > state.trip.endDate
+                ? "Trip complete"
+                : relativeDayLabel(new Date().toISOString(), state.trip.startDate)}
           </span>
           <span className="flex items-center gap-1.5">
             Synced every few seconds · join code{" "}

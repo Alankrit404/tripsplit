@@ -40,6 +40,17 @@ export function OverviewTab({
   const myNet = myBalance?.netMinor ?? 0;
   const myPaid = myBalance?.paidMinor ?? 0;
   const activeMembers = state.members.filter((member) => !member.leftAt).length;
+  const today = dayKey(new Date());
+  const isUpcoming = today < state.trip.startDate;
+  const isComplete = today > state.trip.endDate;
+  const phaseLabel =
+    state.trip.status === "closed"
+      ? "Closed trip"
+      : isUpcoming
+        ? "Upcoming trip · pack your bags"
+        : isComplete
+          ? "Trip complete · settle up"
+          : `Live trip · ${relativeDayLabel(new Date().toISOString(), state.trip.startDate)}`;
   const nextStop = state.stops.find((stop) => {
     if (!stop.arriveAt) return false;
     return new Date(stop.arriveAt).getTime() > Date.now();
@@ -79,11 +90,7 @@ export function OverviewTab({
             <div>
               <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50">
                 <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
-                {state.trip.status === "closed"
-                  ? "Closed trip"
-                  : dayKey(new Date()) > state.trip.endDate
-                    ? "Trip complete · settle up"
-                    : `Live trip · ${relativeDayLabel(new Date().toISOString(), state.trip.startDate)}`}
+                {phaseLabel}
               </div>
               <h2 className="mt-1.5 font-display text-3xl leading-tight sm:text-4xl">
                 {state.trip.name}
