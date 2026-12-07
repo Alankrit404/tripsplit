@@ -71,6 +71,7 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 - **CSV export and a print/PDF report layout.**
 - **Search, category and member filters** on expenses.
 - **Optimistic updates** for the actor and background polling for everyone else, with a visible sync indicator.
+- **Route-level loading skeletons**, a friendly error boundary and a branded 404 page.
 - **Admin overrides** per share, recorded on the split row.
 - **Computed stop duration**, leg distance/time/cost and daily spend totals.
 - **Reseedable demo data** with a one-click demo session.
