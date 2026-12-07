@@ -308,7 +308,7 @@ tests/                   Vitest suites
 
 ## Deployment
 
-The app is deployed on Vercel with a Neon Postgres database.
+The app is deployed on Vercel with a Neon Postgres database. The GitHub repository is connected to the Vercel project: pushes to `main` deploy to production, and pull requests get preview deployments.
 
 1. Import the repository into Vercel.
 2. Set `DATABASE_URL`, `DATABASE_URL_UNPOOLED` and `AUTH_SECRET` for Production and Preview.
