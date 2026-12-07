@@ -3,7 +3,7 @@
 **Plan the route. Split the bill. Settle in the fewest payments.**
 
 [![Live app](https://img.shields.io/badge/live%20app-tripsplit--pi--six.vercel.app-0f766e)](https://tripsplit-pi-six.vercel.app)
-[![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs)](https://nextjs.org)
+[![SvelteKit 2](https://img.shields.io/badge/SvelteKit-2-FF3E00?logo=svelte&logoColor=white)](https://svelte.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-d9a441)](LICENSE)
 
@@ -41,7 +41,7 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 ## Features
 
 ### Route planning
-- Any number of stops, one-tap reordering with optimistic updates.
+- Any number of stops, one-tap reordering guarded by a trip version check.
 - Per-leg travel mode: car, bus, train, flight, bike, walk; distance and notes.
 - Geocoding via OpenStreetMap Nominatim (proxied server-side, no API key).
 - Leaflet route map with numbered stops, automatically fitted bounds.
@@ -70,7 +70,7 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 
 ### Collaboration
 - Shareable join link and 6-character join code.
-- Real-time-ish sync: SWR polling every few seconds plus optimistic updates for the actor.
+- Real-time-ish sync: the open trip polls every 4.5 seconds and refreshes when the tab regains focus.
 - Activity feed (who added what, who joined/left, payments).
 - Admin tools: edit trip, close/reopen, promote/demote, mark members left/active.
 
@@ -85,8 +85,8 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 - **Activity feed** — every add, edit, delete, join, leave and payment is attributed.
 - **CSV export and a print/PDF report layout.**
 - **Search, category and member filters** on expenses.
-- **Optimistic updates** for the actor and background polling for everyone else, with a visible sync indicator.
-- **Route-level loading skeletons**, a friendly error boundary and a branded 404 page.
+- **Background polling** every 4.5 seconds plus refresh-on-focus, with a visible sync indicator.
+- A friendly error boundary and a branded 404 page.
 - **Admin overrides** per share, recorded on the split row.
 - **Computed stop duration**, leg distance/time/cost and daily spend totals.
 
@@ -168,7 +168,7 @@ The sample trip (5 people, 12 expenses, ₹37,350) settles in **4 transfers**:
 
 - Zero-amount and negative-amount expenses are rejected.
 - Exact shares that do not sum to the total are rejected.
-- An expense date outside the trip range is rejected.
+- The expense form warns when a date falls outside the trip dates and asks for confirmation.
 - A member cannot be added outside their join/leave window without an admin override.
 - Payments to yourself are rejected; both parties must be trip members.
 - A member who left cannot add expenses or payments.
@@ -186,12 +186,12 @@ The sample trip (5 people, 12 expenses, ₹37,350) settles in **4 transfers**:
 
 ## Stack
 
-- **Next.js 15** App Router, React 19, TypeScript
+- **SvelteKit 2** with **Svelte 5** runes, Vite 7 and TypeScript
 - **Tailwind CSS 4** with a custom teal/coral design system
 - **PostgreSQL on Neon** + **Drizzle ORM** (`postgres.js`, pooled endpoint, `prepare: false`)
 - **JWT cookie auth** with `jose`, passwords hashed with `bcryptjs`; accounts are name + password, with no email required
-- **SWR** polling for live state, optimistic UI for writes
-- **Leaflet** + OpenStreetMap tiles, `lucide-react` icons, `sonner` toasts
+- Server-rendered pages with a small JSON API, client polling for live state
+- **Leaflet** + OpenStreetMap tiles, `@lucide/svelte` icons, `svelte-sonner` toasts
 - **Vitest** for money, split and settlement tests
 - Hand-rolled SVG charts; no paid APIs and no chart library
 
@@ -201,7 +201,7 @@ The sample trip (5 people, 12 expenses, ₹37,350) settles in **4 transfers**:
 
 ### 1. Requirements
 
-- Node.js 20+
+- Node.js 20+ (Vercel runs the app on Node.js 22)
 - A Postgres database (Neon free tier works)
 
 ### 2. Install
@@ -248,16 +248,16 @@ The seed is idempotent for its own sample rows: it deletes and recreates that tr
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and create an account with just a name and password.
+Open [http://localhost:5173](http://localhost:5173) and create an account with just a name and password.
 
 ### Scripts
 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the dev server |
-| `npm run build` | Production build |
-| `npm start` | Serve the production build |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm run build` | Production build (Vercel adapter) |
+| `npm run preview` | Serve the production build locally |
+| `npm run check` / `npm run typecheck` | Svelte + TypeScript diagnostics |
 | `npm test` | Vitest unit suites |
 | `npm run db:push` | Push the Drizzle schema |
 | `npm run db:seed` | Seed optional sample data |
@@ -290,20 +290,20 @@ The money logic is pure TypeScript and never calls an LLM.
 
 ```
 src/
-  app/
+  routes/
     api/                 auth, trips, stops, legs, expenses, payments, geocode
-    trips/[id]/          the live trip shell (server entry + client tabs)
+    trips/[id]/          server load + the live trip shell
+    trips/new/           create a trip
     dashboard/           trip list, create and join
     login/, signup/, join/
-  components/
-    trip/                overview, route, expenses, balances, report, dialogs
-    ui.tsx               button, input, modal, badge, avatar
   lib/
+    components/          Svelte UI primitives and auth/join components
+    components/trip/     overview, route, expenses, balances, report, dialogs
+    server/              auth, access control, state builder, DB, activity
     money.ts             paise conversion, formatting, split maths
     settlement.ts        minimum-transaction engine
     ledger.ts            eligibility and balance derivation
-    state.ts             builds the full TripState payload
-    db/schema.ts         Drizzle tables and enums
+    types.ts             shared state and domain types
 scripts/seed.ts          optional sample data
 tests/                   Vitest suites
 ```
@@ -321,7 +321,7 @@ The app is deployed on Vercel with a Neon Postgres database. The GitHub reposito
 
 No secrets are committed. `.env.local` is gitignored; `.env.example` documents the required variables.
 
-`vercel.json` pins functions to `sin1` (Singapore) so they run next to the Neon database (`ap-southeast-1`). API round trips stay at a few hundred milliseconds instead of crossing to the default US region.
+The Vercel adapter in `svelte.config.js` pins functions to `sin1` (Singapore) and Node.js 22 so they run next to the Neon database (`ap-southeast-1`). API round trips stay at a few hundred milliseconds instead of crossing to the default US region.
 
 ---
 
@@ -341,7 +341,7 @@ No secrets are committed. `.env.local` is gitignored; `.env.example` documents t
 | `POST` | `/api/trips/[id]/stops/reorder` | Reorder all stops |
 | `PATCH` | `/api/trips/[id]/legs/[legId]` | Change leg mode/details |
 | `POST` | `/api/trips/[id]/expenses` | Add an expense |
-| `PATCH/DELETE` | `/api/trips/[id]/expenses/[expenseId]` | Edit / delete |
+| `PUT/DELETE` | `/api/trips/[id]/expenses/[expenseId]` | Edit / delete |
 | `POST` | `/api/trips/[id]/payments` | Record a settlement payment |
 | `PATCH` | `/api/trips/[id]/members/[memberId]` | Leave, promote, mark left/active |
 | `GET` | `/api/geocode?q=` | Search places |

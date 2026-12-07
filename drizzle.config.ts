@@ -1,12 +1,12 @@
-import { loadEnvConfig } from "@next/env";
+import { config } from "dotenv";
 import { defineConfig } from "drizzle-kit";
-import { installLocalDnsFix } from "./src/lib/dns-fix";
+import { installLocalDnsFix } from "./src/lib/server/dns-fix";
 
-loadEnvConfig(process.cwd());
+config({ path: ".env.local" });
 installLocalDnsFix();
 
 export default defineConfig({
-  schema: "./src/lib/db/schema.ts",
+  schema: "./src/lib/server/db/schema.ts",
   out: "./drizzle",
   dialect: "postgresql",
   dbCredentials: {

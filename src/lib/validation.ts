@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { normalizeName } from "@/lib/names";
+import { normalizeName } from "$lib/names";
 
 const dateOnly = z
   .string()

@@ -1,6 +1,8 @@
 import bcrypt from "bcryptjs";
 import { eq, sql as drizzleSql } from "drizzle-orm";
-import { db, sql as pg } from "../src/lib/db";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import * as schema from "../src/lib/server/db/schema";
 import {
   activity,
   expenseShares,
@@ -11,9 +13,19 @@ import {
   tripMembers,
   trips,
   users,
-} from "../src/lib/db/schema";
+} from "../src/lib/server/db/schema";
+import { installLocalDnsFix } from "../src/lib/server/dns-fix";
 import { splitEqual } from "../src/lib/money";
 import { isEligibleAt } from "../src/lib/ledger";
+
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  throw new Error("DATABASE_URL is not set. Run with --env-file=.env.local.");
+}
+
+installLocalDnsFix();
+const pg = postgres(connectionString, { max: 1, prepare: false });
+const db = drizzle(pg, { schema });
 
 const JOIN_CODE = "RAJ7X2";
 const SAMPLE_PASSWORD = "sample1234";

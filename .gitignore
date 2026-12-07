@@ -17,7 +17,8 @@
 /.next/
 /out/
 
-# production
+# sveltekit
+/.svelte-kit/
 /build
 
 # misc
