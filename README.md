@@ -4,7 +4,7 @@
 
 TripSplit is a collaborative group-trip planner built for the messy reality of travelling with friends: people join late, leave early, pay for things in different currencies of generosity, and nobody wants to be the unpaid accountant.
 
-**Live demo:** [tripsplit-pi-six.vercel.app](https://tripsplit-pi-six.vercel.app) · **Demo trip:** Rajasthan Roadtrip · **Join code:** `RAJ7X2` · **Demo password:** `demo1234`
+**Live demo:** [tripsplit-pi-six.vercel.app](https://tripsplit-pi-six.vercel.app) · **Source:** [github.com/Alankrit404/tripsplit](https://github.com/Alankrit404/tripsplit) · **Demo trip:** Rajasthan Roadtrip · **Join code:** `RAJ7X2` · **Demo password:** `demo1234`
 
 > The demo is fully seeded and needs no account. Click **Open the live demo** on the landing page, or open the trip and use the sparkle button in the header to switch between the five demo personas (Aman, Riya, Karan, Ishaan, Neha).
 
