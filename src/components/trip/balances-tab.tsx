@@ -168,7 +168,7 @@ export function BalancesTab({
                 ? "Everyone is square — nothing to settle."
                 : `Circular debts are collapsed: ${state.settlement.length} payment${
                     state.settlement.length === 1 ? "" : "s"
-                  } clears every balance.`}
+                  } clear${state.settlement.length === 1 ? "s" : ""} every balance.`}
             </p>
           </div>
           {state.settlement.length > 0 ? (
