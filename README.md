@@ -37,6 +37,7 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 - Eligible participants are pre-selected from their join/leave window; ineligible people are visibly disabled.
 - Admin override for a specific share, recorded as `isOverride` on the split row.
 - Edit and delete with activity-log entries.
+- Fixed/prepaid costs (hotel, cab, tickets) can be logged up front with a future date and an exact list of payers.
 - Search, category filter, member filter and day grouping.
 
 ### Balances and settlement
