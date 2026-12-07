@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { copyText } from "@/lib/client";
-import { formatDate, relativeDayLabel } from "@/lib/format";
+import { dayKey, formatDate, relativeDayLabel } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { CATEGORY_META, type TripState } from "@/lib/types";
 import { Avatar, Badge, Button, Card } from "@/components/ui";
@@ -79,8 +79,11 @@ export function OverviewTab({
             <div>
               <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50">
                 <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
-                {state.trip.status === "closed" ? "Closed trip" : "Live trip"} ·{" "}
-                {relativeDayLabel(new Date().toISOString(), state.trip.startDate)}
+                {state.trip.status === "closed"
+                  ? "Closed trip"
+                  : dayKey(new Date()) > state.trip.endDate
+                    ? "Trip complete · settle up"
+                    : `Live trip · ${relativeDayLabel(new Date().toISOString(), state.trip.startDate)}`}
               </div>
               <h2 className="mt-1.5 font-display text-3xl leading-tight sm:text-4xl">
                 {state.trip.name}

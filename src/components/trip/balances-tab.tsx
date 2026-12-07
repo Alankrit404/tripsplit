@@ -164,9 +164,11 @@ export function BalancesTab({
               <Wallet className="size-4 text-teal" /> The shortest way to settle
             </h3>
             <p className="mt-0.5 text-xs text-ink-soft">
-              Circular debts are collapsed. {state.settlement.length} payment
-              {state.settlement.length === 1 ? "" : "s"} instead of{" "}
-              {Math.max(0, state.balances.filter((row) => row.netMinor !== 0).length - 1)}.
+              {state.settlement.length === 0
+                ? "Everyone is square — nothing to settle."
+                : `Circular debts are collapsed: ${state.settlement.length} payment${
+                    state.settlement.length === 1 ? "" : "s"
+                  } clears every balance.`}
             </p>
           </div>
           {state.settlement.length > 0 ? (
