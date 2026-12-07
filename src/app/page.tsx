@@ -195,14 +195,14 @@ export default async function LandingPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 space-y-2">
+                <div className="mt-4 space-y-1.5">
                   {[
                     { from: "Karan", to: "Aman", amount: "₹4,112.50" },
                     { from: "Ishaan", to: "Aman", amount: "₹3,512.50" },
                     { from: "Neha", to: "Aman", amount: "₹650" },
                     { from: "Riya", to: "Aman", amount: "₹362.50" },
                   ].map((payment) => (
-                    <div key={`${payment.from}-${payment.to}`} className="flex items-center justify-between rounded-xl bg-teal-soft/60 px-3 py-2.5">
+                    <div key={`${payment.from}-${payment.to}`} className="flex items-center justify-between rounded-xl bg-teal-soft/60 px-3 py-2">
                       <div className="flex items-center gap-2 text-xs font-medium text-ink">
                         <span className="grid size-6 place-items-center rounded-full bg-white text-[9px] font-bold text-teal">{payment.from[0]}</span>
                         {payment.from} <ArrowRight className="size-3 text-ink-soft" /> {payment.to}
