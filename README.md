@@ -10,6 +10,17 @@ TripSplit is a collaborative group-trip planner built for the messy reality of t
 
 ---
 
+## 60-second demo tour
+
+1. **Open the demo** from the landing page. You land as Aman, the trip admin, on the seeded Rajasthan trip.
+2. **Compare perspectives** with the sparkle button. Neha joined on Day 4, so the Delhi and Jaipur days are not in her share. Ishaan left on Day 3, so Udaipur is not in his.
+3. **Add an expense.** Eligible members are pre-checked from the date; a date before Neha joined shows her as outside the window, with an admin-only override.
+4. **Open Balances.** Four transfers clear the whole ledger — Karan, Ishaan, Neha and Riya all pay Aman.
+5. **Record a payment** or copy the settlement plan into the group chat.
+6. **Open Report** for category and day charts, paid-vs-consumed, CSV and print/PDF. **Finalise** closes the trip and makes it read-only until reopened.
+
+---
+
 ## Why it is different
 
 Most expense splitters assume everyone was on the trip from day one. TripSplit treats **time** as a first-class part of the ledger:
