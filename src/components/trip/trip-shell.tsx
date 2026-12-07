@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { copyText } from "@/lib/client";
-import { formatDate, relativeDayLabel } from "@/lib/format";
+import { dayKey, formatDate, relativeDayLabel } from "@/lib/format";
 import type { StateExpense, TripState } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Avatar, Button } from "@/components/ui";
@@ -304,7 +304,9 @@ export function TripShell({ initialState }: { initialState: TripState }) {
         <div className="mt-6 flex flex-col items-center justify-between gap-1 border-t border-line/70 pt-4 text-[10px] text-ink-soft sm:flex-row">
           <span>
             {state.me.name} · {state.me.role === "admin" ? "Admin" : "Member"} ·{" "}
-            {relativeDayLabel(new Date().toISOString(), state.trip.startDate)}
+            {dayKey(new Date()) > state.trip.endDate
+              ? "Trip complete"
+              : relativeDayLabel(new Date().toISOString(), state.trip.startDate)}
           </span>
           <span className="flex items-center gap-1.5">
             Synced every few seconds · join code{" "}
