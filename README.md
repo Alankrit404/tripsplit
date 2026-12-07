@@ -240,7 +240,7 @@ To load a sample Rajasthan trip with five people, twelve expenses and a four-tra
 npm run db:seed
 ```
 
-The seed is idempotent for its own sample rows: it deletes and recreates that trip, its members, stops, expenses and payments. The sample accounts use the password `sample1234`; sign in with any of the seeded names, such as `Aman Sharma`.
+The seed is idempotent for its own sample rows: it deletes and recreates that trip, its members, stops, expenses and payments. It prints the sample password and join code, and the sample accounts can sign in with their names like any other account.
 
 ### 5. Run
 
