@@ -11,6 +11,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const memberRoleEnum = pgEnum("member_role", ["admin", "member"]);
 export const splitTypeEnum = pgEnum("split_type", ["equal", "exact"]);
@@ -39,12 +40,18 @@ export const users = pgTable(
     name: text("name").notNull(),
     email: text("email"),
     passwordHash: text("password_hash"),
-    isDemo: boolean("is_demo").notNull().default(false),
     isGuest: boolean("is_guest").notNull().default(false),
     avatarColor: text("avatar_color").notNull().default("teal"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("users_email_uq").on(t.email)],
+  (t) => [
+    uniqueIndex("users_email_uq").on(t.email),
+    // Registered accounts log in with their name, so it must be unique among
+    // password users. Guests (no password) may share a display name.
+    uniqueIndex("users_login_name_uq")
+      .on(sql`lower(regexp_replace(btrim(name), '\\s+', ' ', 'g'))`)
+      .where(sql`password_hash is not null`),
+  ],
 );
 
 export const trips = pgTable(

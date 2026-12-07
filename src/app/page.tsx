@@ -14,7 +14,6 @@ import {
   Wallet,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
-import { DemoButton } from "@/components/demo-button";
 import { Badge } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -130,16 +129,21 @@ export default async function LandingPage() {
                 with the fewest possible payments.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <DemoButton />
                 <Link
                   href="/signup"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-teal px-5 text-sm font-semibold text-white shadow-lg shadow-teal/20 transition hover:bg-teal-dark"
+                >
+                  Start planning free <ArrowRight className="size-4" />
+                </Link>
+                <Link
+                  href="/login"
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-white px-5 text-sm font-semibold text-ink transition hover:border-ink/20"
                 >
-                  Plan your own trip <ArrowRight className="size-4" />
+                  Sign in
                 </Link>
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-soft">
-                <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-teal" /> No signup for the demo</span>
+                <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-teal" /> Name + password, no email</span>
                 <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-teal" /> Mobile-first</span>
                 <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-teal" /> Free to use</span>
               </div>
@@ -150,7 +154,7 @@ export default async function LandingPage() {
               <div className="rounded-[28px] border border-line bg-white p-5 shadow-[0_30px_80px_-40px_rgba(20,35,31,0.45)] sm:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">Demo trip</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">Sample trip</p>
                     <p className="font-display text-2xl leading-tight">Rajasthan Roadtrip</p>
                   </div>
                   <Badge tone="green" className="gap-1"><span className="size-1.5 rounded-full bg-emerald-500" /> Active</Badge>
@@ -383,16 +387,21 @@ export default async function LandingPage() {
                 <span className="font-display italic text-coral">better ending.</span>
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/70 sm:text-base">
-                Open the fully seeded Rajasthan demo and try it as any member of the
-                group — no account needed.
+                Create a trip, invite the group with a code, and let TripSplit keep the
+                route and the money in one place from the first payment to the last.
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <DemoButton className="bg-white text-teal hover:bg-white/90 shadow-none" />
                 <Link
                   href="/signup"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-white px-5 text-sm font-semibold text-teal transition hover:bg-white/90"
+                >
+                  Start planning free <ArrowRight className="size-4" />
+                </Link>
+                <Link
+                  href="/login"
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-white/20 px-5 text-sm font-semibold text-white transition hover:bg-white/10"
                 >
-                  Create your own <ArrowRight className="size-4" />
+                  Sign in
                 </Link>
               </div>
             </div>

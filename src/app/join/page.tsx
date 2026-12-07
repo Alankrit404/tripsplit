@@ -2,9 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, MapPin, Sparkles, Users } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { JoinForm } from "@/components/auth-forms";
-import { DemoButton } from "@/components/demo-button";
 import { getCurrentUser } from "@/lib/auth";
-import { DEMO_JOIN_CODE } from "@/lib/demo";
 
 export const metadata = { title: "Join a trip · TripSplit" };
 
@@ -57,22 +55,22 @@ export default async function JoinPage({
         <div className="rounded-3xl border border-line bg-white p-5 shadow-xl shadow-ink/5 sm:p-7">
           <h2 className="text-lg font-semibold">Join the trip</h2>
           <p className="mt-0.5 text-sm text-ink-soft">
-            {initialCode ? "Confirm the code and hop in." : "Ask the admin for the 7-character trip code."}
+            {initialCode ? "Confirm the code and hop in." : "Ask the admin for the 6-character trip code."}
           </p>
           <div className="mt-6">
             <JoinForm initialCode={initialCode} signedInName={user?.name} />
           </div>
-          <div className="my-6 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wide text-ink-soft">
-            <span className="h-px flex-1 bg-line" /> just looking?{" "}
-            <span className="h-px flex-1 bg-line" />
-          </div>
-          <DemoButton
-            variant="secondary"
-            label="Open the demo trip instead"
-            className="w-full"
-          />
-          <p className="mt-3 text-center text-xs text-ink-soft">
-            Demo join code: <span className="font-mono font-semibold">{DEMO_JOIN_CODE}</span>
+          <p className="mt-5 text-center text-xs text-ink-soft">
+            {user ? (
+              "You can also join from your dashboard."
+            ) : (
+              <>
+                Already have an account?{" "}
+                <Link href="/login" className="font-semibold text-teal hover:underline">
+                  Sign in
+                </Link>
+              </>
+            )}
           </p>
         </div>
       </main>

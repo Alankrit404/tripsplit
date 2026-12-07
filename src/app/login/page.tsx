@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, Check, Receipt, Wallet } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { LoginForm } from "@/components/auth-forms";
-import { DemoButton } from "@/components/demo-button";
 import { getCurrentUser } from "@/lib/auth";
 
 export const metadata = { title: "Sign in · TripSplit" };
@@ -40,7 +39,7 @@ export default async function LoginPage() {
           </ul>
         </div>
         <p className="relative text-xs text-white/40">
-          ₹37,350 tracked across 5 friends and 12 expenses in the demo trip.
+          One shared ledger for routes, expenses and settlements.
         </p>
       </aside>
 
@@ -62,14 +61,9 @@ export default async function LoginPage() {
           <div className="mt-8">
             <LoginForm />
           </div>
-          <div className="my-7 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wide text-ink-soft">
-            <span className="h-px flex-1 bg-line" /> or skip the form{" "}
-            <span className="h-px flex-1 bg-line" />
-          </div>
-          <DemoButton variant="secondary" label="Explore the demo trip" />
         </div>
         <p className="text-center text-xs text-ink-soft">
-          Demo accounts use <span className="font-mono">@demo.tripsplit.app</span>
+          Your name is your login. No email required.
         </p>
       </main>
     </div>

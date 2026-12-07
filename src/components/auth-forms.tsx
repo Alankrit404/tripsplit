@@ -10,7 +10,7 @@ import { Button, Input, Label } from "@/components/ui";
 
 export function LoginForm({ next = "/dashboard" }: { next?: string }) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -21,7 +21,7 @@ export function LoginForm({ next = "/dashboard" }: { next?: string }) {
     try {
       await api("/api/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ name, password }),
       });
       toast.success("Welcome back");
       router.push(next);
@@ -35,15 +35,16 @@ export function LoginForm({ next = "/dashboard" }: { next?: string }) {
   return (
     <form onSubmit={submit} className="space-y-4">
       <div>
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="name">Name</Label>
         <Input
-          id="email"
-          type="email"
-          autoComplete="email"
+          id="name"
+          type="text"
+          autoComplete="username"
+          autoFocus
           required
-          placeholder="you@example.com"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          placeholder="The name you signed up with"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
         />
       </div>
       <div>
@@ -85,7 +86,6 @@ export function LoginForm({ next = "/dashboard" }: { next?: string }) {
 export function SignupForm() {
   const router = useRouter();
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -96,7 +96,7 @@ export function SignupForm() {
     try {
       await api("/api/auth/signup", {
         method: "POST",
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name, password }),
       });
       toast.success("Account created");
       router.push("/dashboard");
@@ -110,27 +110,19 @@ export function SignupForm() {
   return (
     <form onSubmit={submit} className="space-y-4">
       <div>
-        <Label htmlFor="name">Full name</Label>
+        <Label htmlFor="name">Your name</Label>
         <Input
           id="name"
-          autoComplete="name"
+          autoComplete="username"
           required
           placeholder="Aman Sharma"
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
-      </div>
-      <div>
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          type="email"
-          autoComplete="email"
-          required
-          placeholder="you@example.com"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
+        <p className="mt-1.5 text-xs text-ink-soft">
+          Your friends will see this name. You&apos;ll also use it to sign in — no email
+          needed.
+        </p>
       </div>
       <div>
         <Label htmlFor="password">Password</Label>
@@ -206,7 +198,7 @@ export function JoinForm({
         <Input
           id="code"
           required
-          placeholder="RAJ7X2"
+          placeholder="ABC123"
           maxLength={10}
           value={code}
           onChange={(event) => setCode(event.target.value.toUpperCase())}

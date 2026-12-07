@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeName } from "@/lib/names";
 
 const dateOnly = z
   .string()
@@ -14,24 +15,26 @@ const amountValue = z.union([z.string(), z.number()]);
 const name = z.string().trim().min(1, "This field is required").max(80);
 const shortText = z.string().trim().max(300);
 
+const accountName = z
+  .string()
+  .trim()
+  .min(1, "Tell us your name")
+  .max(60, "Keep your name under 60 characters")
+  .transform(normalizeName);
+
 export const signupSchema = z.object({
-  name: z.string().trim().min(1, "Tell us your name").max(60),
-  email: z.string().trim().toLowerCase().email("Enter a valid email address"),
+  name: accountName,
   password: z.string().min(8, "Use at least 8 characters").max(100),
 });
 
 export const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Enter a valid email address"),
+  name: accountName,
   password: z.string().min(1, "Enter your password"),
 });
 
 export const joinSchema = z.object({
   code: z.string().trim().min(4, "Enter the join code"),
   name: z.string().trim().min(1, "Tell us your name").max(60).optional(),
-});
-
-export const demoLoginSchema = z.object({
-  memberId: z.string().uuid(),
 });
 
 const tripBase = z.object({

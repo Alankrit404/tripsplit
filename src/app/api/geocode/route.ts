@@ -25,7 +25,7 @@ export async function GET(request: Request) {
         `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=5&lang=en`,
         {
           signal: AbortSignal.timeout(4000),
-          headers: { "User-Agent": "TripSplit/1.0 (hackathon demo)" },
+          headers: { "User-Agent": "TripSplit/1.0 (group trip planner)" },
         },
       );
       if (!response.ok) return json({ results: [] });

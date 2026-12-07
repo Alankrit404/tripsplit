@@ -6,7 +6,6 @@ import {
   CalendarDays,
   MapPin,
   Plus,
-  Sparkles,
   Users,
   Wallet,
 } from "lucide-react";
@@ -19,7 +18,6 @@ import type { TripSummary } from "@/lib/types";
 import { Badge, Card } from "@/components/ui";
 import { Logo } from "@/components/logo";
 import { AccountMenu } from "@/components/account-menu";
-import { DemoButton } from "@/components/demo-button";
 import { JoinCodeCard } from "@/components/join-code-card";
 
 export const metadata = { title: "Your trips · TripSplit" };
@@ -71,7 +69,7 @@ export default async function DashboardPage() {
               <Plus className="size-4" /> <span className="hidden sm:inline">New trip</span>
               <span className="sm:hidden">New</span>
             </Link>
-            <AccountMenu name={user.name} avatarColor={user.avatarColor} email={user.email} />
+            <AccountMenu name={user.name} avatarColor={user.avatarColor} />
           </div>
         </div>
       </header>
@@ -121,13 +119,18 @@ export default async function DashboardPage() {
             </Card>
             <Card className="p-6">
               <div className="flex items-center gap-2 text-sm font-semibold">
-                <Sparkles className="size-4 text-coral" /> Not ready to plan?
+                <Wallet className="size-4 text-teal" /> Fair from the first day
               </div>
               <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-                Open the seeded Rajasthan trip and explore a real group ledger — join
-                as the admin, the late joiner, or the friend who left early.
+                Late joiners are only charged from the day they join. People who leave
+                early stop being charged. Every split adds up to the rupee.
               </p>
-              <DemoButton variant="secondary" label="Open the demo" className="mt-5 w-full" />
+              <Link
+                href="/trips/new"
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-teal hover:underline"
+              >
+                Plan a trip <ArrowRight className="size-3.5" />
+              </Link>
             </Card>
           </div>
         ) : (
@@ -184,15 +187,13 @@ export default async function DashboardPage() {
             <div>
               <h3 className="text-sm font-semibold">Settle up in fewer payments</h3>
               <p className="mt-0.5 text-xs leading-relaxed text-ink-soft">
-                The demo shows 12 expenses between 5 friends, settled in just 4 transfers.
+                TripSplit collapses circular debts, so the group needs the fewest
+                possible transfers.
               </p>
             </div>
-            <DemoButton
-              variant="ghost"
-              label="See it"
-              showIcon={false}
-              className="h-10 shrink-0 px-3"
-            />
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-teal-soft text-teal">
+              <Wallet className="size-5" />
+            </span>
           </Card>
         </div>
       </main>

@@ -10,11 +10,9 @@ import { Avatar } from "@/components/ui";
 export function AccountMenu({
   name,
   avatarColor,
-  email,
 }: {
   name: string;
   avatarColor: string;
-  email?: string | null;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -54,7 +52,7 @@ export function AccountMenu({
           <div className="absolute right-0 top-11 z-50 w-56 overflow-hidden rounded-2xl border border-line bg-white p-1.5 shadow-xl">
             <div className="border-b border-line px-3 py-2.5">
               <p className="truncate text-sm font-semibold">{name}</p>
-              {email ? <p className="truncate text-xs text-ink-soft">{email}</p> : null}
+              <p className="truncate text-xs text-ink-soft">Your account</p>
             </div>
             <button
               type="button"

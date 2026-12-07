@@ -50,7 +50,6 @@ export async function buildTripState(access: TripAccess): Promise<TripState> {
       joinedAt: tripMembers.joinedAt,
       leftAt: tripMembers.leftAt,
       avatarColor: users.avatarColor,
-      isDemo: users.isDemo,
     })
     .from(tripMembers)
     .innerJoin(users, eq(users.id, tripMembers.userId))
@@ -67,7 +66,6 @@ export async function buildTripState(access: TripAccess): Promise<TripState> {
     leftAt: row.leftAt?.toISOString() ?? null,
     isActive: row.leftAt === null,
     avatarColor: row.avatarColor,
-    isDemo: row.isDemo,
   }));
 
   const stopRows = await db

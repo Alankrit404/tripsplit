@@ -14,7 +14,6 @@ import {
   Route as RouteIcon,
   Settings2,
   Share2,
-  Sparkles,
   UserRound,
   Wallet,
   Wifi,
@@ -32,7 +31,7 @@ import { ExpensesTab } from "@/components/trip/expenses-tab";
 import { BalancesTab } from "@/components/trip/balances-tab";
 import { ReportTab } from "@/components/trip/report-tab";
 import { ExpenseDialog } from "@/components/trip/expense-dialog";
-import { MembersDialog, PersonaSwitcher } from "@/components/trip/dialogs";
+import { MembersDialog } from "@/components/trip/dialogs";
 import { SettingsDialog } from "@/components/trip/settings-dialog";
 
 type TabKey = "overview" | "route" | "expenses" | "balances" | "report";
@@ -72,7 +71,6 @@ export function TripShell({ initialState }: { initialState: TripState }) {
   const [editingExpense, setEditingExpense] = useState<StateExpense | null>(null);
   const [membersOpen, setMembersOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [personaOpen, setPersonaOpen] = useState(false);
 
   const meMember = state.members.find((member) => member.id === state.me.memberId);
   const canEdit = state.trip.status === "active" && state.me.isActive;
@@ -194,17 +192,6 @@ export function TripShell({ initialState }: { initialState: TripState }) {
           >
             <Settings2 className="size-4" />
           </button>
-          {meMember?.isDemo ? (
-            <button
-              type="button"
-              onClick={() => setPersonaOpen(true)}
-              className="grid size-8 place-items-center rounded-full text-coral transition hover:bg-coral-soft"
-              aria-label="Switch demo account"
-              title="Switch demo account"
-            >
-              <Sparkles className="size-4" />
-            </button>
-          ) : null}
           <AccountMenu name={state.me.name} avatarColor={meMember?.avatarColor ?? "teal"} />
         </div>
       </header>
@@ -382,11 +369,6 @@ export function TripShell({ initialState }: { initialState: TripState }) {
           setSettingsOpen(false);
           setMembersOpen(true);
         }}
-      />
-      <PersonaSwitcher
-        open={personaOpen}
-        onClose={() => setPersonaOpen(false)}
-        state={state}
       />
     </div>
   );

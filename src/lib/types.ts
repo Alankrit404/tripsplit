@@ -35,7 +35,6 @@ export type StateMember = {
   leftAt: string | null;
   isActive: boolean;
   avatarColor: string;
-  isDemo: boolean;
 };
 
 export type StateStop = {

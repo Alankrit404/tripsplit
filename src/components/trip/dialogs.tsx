@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import {
-  ArrowRight,
   CalendarDays,
   Copy,
   Crown,
@@ -14,7 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { api, copyText } from "@/lib/client";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import type { TripState } from "@/lib/types";
 import { Avatar, Badge, Button, Modal } from "@/components/ui";
 
@@ -199,85 +198,6 @@ export function MembersDialog({
           expense when the group agrees.
         </p>
       </div>
-    </Modal>
-  );
-}
-
-
-export function PersonaSwitcher({
-  open,
-  onClose,
-  state,
-}: {
-  open: boolean;
-  onClose: () => void;
-  state: TripState;
-}) {
-  const [busy, setBusy] = useState<string | null>(null);
-
-  async function switchTo(memberId: string) {
-    setBusy(memberId);
-    try {
-      await api("/api/auth/demo", {
-        method: "POST",
-        body: JSON.stringify({ memberId }),
-      });
-      toast.success("Switched demo account");
-      window.location.reload();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not switch account");
-      setBusy(null);
-    }
-  }
-
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="Try another perspective"
-      description="This is a demo trip. Switch to any member to see exactly what they see."
-      size="md"
-    >
-      <div className="space-y-2">
-        {state.members.map((member) => {
-          const isMe = member.id === state.me.memberId;
-          return (
-            <button
-              key={member.id}
-              type="button"
-              disabled={Boolean(member.leftAt) || isMe || busy !== null}
-              onClick={() => switchTo(member.id)}
-              className="flex w-full items-center gap-3 rounded-xl border border-line px-3 py-2.5 text-left transition enabled:hover:border-teal/40 enabled:hover:bg-teal-soft/30 disabled:opacity-60"
-            >
-              <Avatar name={member.name} color={member.avatarColor} size="sm" />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5 text-sm font-medium">
-                  {member.name}
-                  {member.role === "admin" ? <Crown className="size-3 text-amber-500" /> : null}
-                </span>
-                <span className="text-[10px] text-ink-soft">
-                  {member.leftAt
-                    ? `Left ${formatDateTime(member.leftAt)}`
-                    : `Joined ${formatDate(member.joinedAt)}`}
-                </span>
-              </span>
-              {isMe ? (
-                <Badge tone="teal">Viewing</Badge>
-              ) : member.leftAt ? (
-                <Badge>Left</Badge>
-              ) : (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal">
-                  Switch <ArrowRight className="size-3" />
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-      <p className="mt-3 text-[11px] leading-relaxed text-ink-soft">
-        Demo accounts use the password <span className="font-mono">demo1234</span>. Switching
-        preserves everyone&apos;s data — only your point of view changes.
-      </p>
     </Modal>
   );
 }

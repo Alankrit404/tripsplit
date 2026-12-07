@@ -16,7 +16,7 @@ import { splitEqual } from "../src/lib/money";
 import { isEligibleAt } from "../src/lib/ledger";
 
 const JOIN_CODE = "RAJ7X2";
-const PASSWORD = "demo1234";
+const SAMPLE_PASSWORD = "sample1234";
 
 const PEOPLE = [
   { key: "aman", name: "Aman Sharma", email: "aman@demo.tripsplit.app", color: "teal" },
@@ -29,7 +29,7 @@ const PEOPLE = [
 const at = (iso: string) => new Date(iso);
 
 async function main() {
-  const passwordHash = await bcrypt.hash(PASSWORD, 10);
+  const passwordHash = await bcrypt.hash(SAMPLE_PASSWORD, 10);
 
   const userIds: Record<string, string> = {};
   for (const person of PEOPLE) {
@@ -39,7 +39,6 @@ async function main() {
         name: person.name,
         email: person.email,
         passwordHash,
-        isDemo: true,
         avatarColor: person.color,
       })
       .onConflictDoUpdate({
@@ -47,7 +46,6 @@ async function main() {
         set: {
           name: person.name,
           passwordHash,
-          isDemo: true,
           avatarColor: person.color,
         },
       })
@@ -378,7 +376,7 @@ async function main() {
   console.log(`Members: ${memberWindows.length}, stops: ${stopRows.length}, expenses: ${expenseSeeds.length}`);
   console.log(`Total spend: ₹${(Number(totalRows[0]?.total ?? 0) / 100).toLocaleString("en-IN")}`);
   console.log(`Join code: ${JOIN_CODE}`);
-  console.log(`Demo password for all accounts: ${PASSWORD}`);
+  console.log(`Sample password for all sample accounts: ${SAMPLE_PASSWORD}`);
 
   await pg.end();
 }

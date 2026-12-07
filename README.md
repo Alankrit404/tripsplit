@@ -2,26 +2,26 @@
 
 **Plan the route. Split the bill. Settle in the fewest payments.**
 
-[![Live demo](https://img.shields.io/badge/live%20demo-tripsplit--pi--six.vercel.app-0f766e)](https://tripsplit-pi-six.vercel.app)
+[![Live app](https://img.shields.io/badge/live%20app-tripsplit--pi--six.vercel.app-0f766e)](https://tripsplit-pi-six.vercel.app)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-d9a441)](LICENSE)
 
 TripSplit is a collaborative group-trip planner built for the messy reality of travelling with friends: people join late, leave early, pay for things in different currencies of generosity, and nobody wants to be the unpaid accountant.
 
-**Live demo:** [tripsplit-pi-six.vercel.app](https://tripsplit-pi-six.vercel.app) · **Source:** [github.com/Alankrit404/tripsplit](https://github.com/Alankrit404/tripsplit) · **Demo trip:** Rajasthan Roadtrip · **Join code:** `RAJ7X2` · **Demo password:** `demo1234`
+**Live app:** [tripsplit-pi-six.vercel.app](https://tripsplit-pi-six.vercel.app) · **Source:** [github.com/Alankrit404/tripsplit](https://github.com/Alankrit404/tripsplit)
 
-> The demo is fully seeded and needs no account. Click **Open the live demo** on the landing page, or open the trip and use the sparkle button in the header to switch between the five demo personas (Aman, Riya, Karan, Ishaan, Neha).
+> Create an account with a name and a password. No email is needed.
 
 ---
 
-## 60-second demo tour
+## 60-second tour
 
-1. **Open the demo** from the landing page. You land as Aman, the trip admin, on the seeded Rajasthan trip.
-2. **Compare perspectives** with the sparkle button. Neha joined on Day 4, so the Delhi and Jaipur days are not in her share. Ishaan left on Day 3, so Udaipur is not in his.
-3. **Add an expense.** Eligible members are pre-checked from the date; a date before Neha joined shows her as outside the window, with an admin-only override.
-4. **Open Balances.** Four transfers clear the whole ledger — Karan, Ishaan, Neha and Riya all pay Aman.
-5. **Record a payment** or copy the settlement plan into the group chat.
+1. **Create an account.** Pick a name and a password. Your name is your login; there is no email step.
+2. **Plan a trip.** Add the route, dates and as many stops as you need, with a travel mode for every leg.
+3. **Invite the group.** Share the join code or link. Friends can join as guests with just a name, or sign in to their own account.
+4. **Add expenses as they happen.** Eligible members are pre-checked from their join date; late joiners are never charged for days before they arrived.
+5. **Open Balances.** See who paid, who consumed and the smallest set of transfers that clears every debt. Record payments as they happen.
 6. **Open Report** for category and day charts, paid-vs-consumed, CSV and print/PDF. **Finalise** closes the trip and makes it read-only until reopened.
 
 ---
@@ -73,13 +73,12 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 - Real-time-ish sync: SWR polling every few seconds plus optimistic updates for the actor.
 - Activity feed (who added what, who joined/left, payments).
 - Admin tools: edit trip, close/reopen, promote/demote, mark members left/active.
-- Demo persona switcher on the seeded trip.
 
 ---
 
 ## Extra features beyond the brief
 
-- **Demo persona switcher** — try the trip as any member, including the late joiner and the person who left.
+- **Name + password accounts** — no email address is collected or required.
 - **Live route map** with numbered stops and a dashed route line, plus server-side geocoding through OpenStreetMap.
 - **Payment ledger** — record real transfers and see them applied to balances, with payment history.
 - **Minimum-transaction settlement plan**, copyable to the group chat.
@@ -90,7 +89,6 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 - **Route-level loading skeletons**, a friendly error boundary and a branded 404 page.
 - **Admin overrides** per share, recorded on the split row.
 - **Computed stop duration**, leg distance/time/cost and daily spend totals.
-- **Reseedable demo data** with a one-click demo session.
 
 ---
 
@@ -155,7 +153,7 @@ The sum of all nets is always zero; the settlement engine throws if it is not.
 
 For up to 12 non-zero balances the engine partitions people into the maximum number of zero-sum groups with a bitmask DP, then settles each group. A group of `k` people with no proper zero-sum subset takes exactly `k − 1` transfers, so the result is minimal. Larger groups fall back to the classic largest-debtor/largest-creditor greedy matching.
 
-The demo trip (5 people, 12 expenses, ₹37,350) settles in **4 transfers**:
+The sample trip (5 people, 12 expenses, ₹37,350) settles in **4 transfers**:
 
 | From | To | Amount |
 | --- | --- | --- |
@@ -191,7 +189,7 @@ The demo trip (5 people, 12 expenses, ₹37,350) settles in **4 transfers**:
 - **Next.js 15** App Router, React 19, TypeScript
 - **Tailwind CSS 4** with a custom teal/coral design system
 - **PostgreSQL on Neon** + **Drizzle ORM** (`postgres.js`, pooled endpoint, `prepare: false`)
-- **JWT cookie auth** with `jose`, passwords hashed with `bcryptjs`
+- **JWT cookie auth** with `jose`, passwords hashed with `bcryptjs`; accounts are name + password, with no email required
 - **SWR** polling for live state, optimistic UI for writes
 - **Leaflet** + OpenStreetMap tiles, `lucide-react` icons, `sonner` toasts
 - **Vitest** for money, split and settlement tests
@@ -230,14 +228,19 @@ AUTH_SECRET="$(openssl rand -hex 32)"
 
 `DATABASE_URL` should be the pooled Neon endpoint; `DATABASE_URL_UNPOOLED` is used for schema pushes. On some Linux setups where the system resolver refuses `*.neon.tech`, set `LOCAL_DNS_FIX=1` (the app then resolves through a public DNS server for database connections only).
 
-### 4. Schema and demo data
+### 4. Schema and optional sample data
 
 ```bash
 npm run db:push
+```
+
+To load a sample Rajasthan trip with five people, twelve expenses and a four-transfer settlement:
+
+```bash
 npm run db:seed
 ```
 
-The seed is idempotent for its own demo rows: it deletes and recreates the demo trip, users, stops, expenses and payments. It prints the join code and demo password.
+The seed is idempotent for its own sample rows: it deletes and recreates that trip, its members, stops, expenses and payments. The sample accounts use the password `sample1234`; sign in with any of the seeded names, such as `Aman Sharma`.
 
 ### 5. Run
 
@@ -245,7 +248,7 @@ The seed is idempotent for its own demo rows: it deletes and recreates the demo 
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Use **Open the live demo**, or sign in as `aman@demo.tripsplit.app` / `demo1234`.
+Open [http://localhost:3000](http://localhost:3000) and create an account with just a name and password.
 
 ### Scripts
 
@@ -257,7 +260,7 @@ Open [http://localhost:3000](http://localhost:3000). Use **Open the live demo**,
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest unit suites |
 | `npm run db:push` | Push the Drizzle schema |
-| `npm run db:seed` | Seed the Rajasthan demo |
+| `npm run db:seed` | Seed optional sample data |
 
 ---
 
@@ -267,8 +270,9 @@ Open [http://localhost:3000](http://localhost:3000). Use **Open the live demo**,
 npm test
 ```
 
-**23 tests pass**, covering:
+**26 tests pass**, covering:
 
+- name-based account matching (case and whitespace insensitive),
 - rupee ⇄ paise conversion and formatting,
 - equal split largest-remainder rounding (including 3-way and 7-way cases),
 - exact split validation,
@@ -300,7 +304,7 @@ src/
     ledger.ts            eligibility and balance derivation
     state.ts             builds the full TripState payload
     db/schema.ts         Drizzle tables and enums
-scripts/seed.ts          demo data
+scripts/seed.ts          optional sample data
 tests/                   Vitest suites
 ```
 
@@ -325,11 +329,9 @@ No secrets are committed. `.env.local` is gitignored; `.env.example` documents t
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| `POST` | `/api/auth/signup` | Create an account |
-| `POST` | `/api/auth/login` | Sign in |
+| `POST` | `/api/auth/signup` | Create an account with name + password |
+| `POST` | `/api/auth/login` | Sign in with name + password |
 | `POST` | `/api/auth/logout` | Clear the session |
-| `POST` | `/api/auth/demo` | Switch demo persona |
-| `POST` | `/api/demo/start` | Create/reset the seeded demo session |
 | `GET/POST` | `/api/trips` | List / create trips |
 | `GET/PATCH` | `/api/trips/[id]` | Full state / edit trip |
 | `POST` | `/api/trips/join` | Join by code |
