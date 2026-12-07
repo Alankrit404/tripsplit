@@ -2,6 +2,11 @@
 
 **Plan the route. Split the bill. Settle in the fewest payments.**
 
+[![Live demo](https://img.shields.io/badge/live%20demo-tripsplit--pi--six.vercel.app-0f766e)](https://tripsplit-pi-six.vercel.app)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-d9a441)](LICENSE)
+
 TripSplit is a collaborative group-trip planner built for the messy reality of travelling with friends: people join late, leave early, pay for things in different currencies of generosity, and nobody wants to be the unpaid accountant.
 
 **Live demo:** [tripsplit-pi-six.vercel.app](https://tripsplit-pi-six.vercel.app) · **Source:** [github.com/Alankrit404/tripsplit](https://github.com/Alankrit404/tripsplit) · **Demo trip:** Rajasthan Roadtrip · **Join code:** `RAJ7X2` · **Demo password:** `demo1234`
