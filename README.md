@@ -15,6 +15,35 @@ TripSplit is a collaborative group-trip planner built for the messy reality of t
 
 ---
 
+## Try the live demo
+
+A pre-filled trip is waiting for evaluators — no setup needed.
+
+| | |
+| --- | --- |
+| **App** | https://tripsplit-pi-six.vercel.app |
+| **Sign in** | `aman.sharma` / `sample1234` |
+| **Trip** | Rajasthan Roadtrip |
+| **Join code** | `RAJ7X2` (guest join at `/join`) |
+
+All five demo travellers use the password `sample1234`. Sign in as
+`karan.singh` to see the debtor's **Pay via UPI** link, `neha.kapoor` to see the
+late joiner's shares, or `ishaan.rao` to see the early leaver's.
+
+The demo mirrors the brief's sample scenario: Delhi → Jaipur → **Ajmer** →
+Pushkar → Udaipur, four travel modes, a prepaid hotel, a late joiner (Neha,
+Day 4), an early leaver (Ishaan, Day 3), 12 expenses totalling **₹37,350** and
+a four-transfer settlement.
+
+- **2-minute judge walkthrough:** [docs/DEMO.md](docs/DEMO.md) — what to click
+  and which edge case each screen proves.
+- **Requirement-by-requirement evidence:** [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
+
+> Sign in as `aman.sharma` to see admin tools. If you close the trip to view the
+> final report, reopen it from Settings so the next evaluator sees the full app.
+
+---
+
 ## 60-second tour
 
 1. **Create an account.** Pick a display name, a unique username and a password. You sign in with your username; there is no email step.
@@ -50,6 +79,9 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 | Keep everyone accountable | Roles, activity feed, immutable history for leavers, close/finalise with reopen |
 | Low-friction onboarding | Display name + username + password (no email), or guest join with a 6-character code |
 | Go beyond the basics | Gemini trip planner, four Material 3 themes, dark mode, responsive mobile layout, CSV/PDF reports |
+
+A requirement-by-requirement map with file paths, tests and demo evidence is in
+[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
 ---
 
@@ -149,7 +181,7 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 
 | Expenses | Settlement |
 | --- | --- |
-| ![Expenses grouped by day with filters](docs/screenshots/expenses.png) | ![Balances with UPI payee hints and minimum transfers](docs/screenshots/balances.png) |
+| ![Expenses grouped by day with filters](docs/screenshots/expenses.png) | ![Balances with the UPI payment link for the payer](docs/screenshots/balances.png) |
 
 | Report | Themes |
 | --- | --- |
@@ -397,6 +429,8 @@ src/
 scripts/seed.ts          optional sample data
 tests/                   Vitest suites
 docs/ARCHITECTURE.md     layers, authorisation matrix, money invariants, trade-offs
+docs/DEMO.md             judge credentials and a 2-minute walkthrough
+docs/REQUIREMENTS.md     requirement-by-requirement evidence map
 ```
 
 ---
