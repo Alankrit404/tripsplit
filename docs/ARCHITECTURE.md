@@ -107,9 +107,10 @@ Adding a mutation:
 - **No currency conversion.** A trip has one stored currency; converting display
   amounts on the fly would break the integer invariants and make balances
   ambiguous. Formatting is locale-aware via `Intl.NumberFormat`.
-- **English-only UI.** Copy is centralised in components and dates/amounts use
-  `Intl`, so a locale layer can be added without touching the money core. A
-  half-translated UI would be worse for users than a consistent one.
+- **English-only UI.** Copy currently lives with the components it belongs to;
+  dates and amounts already use `Intl`, so a locale layer can be added without
+  touching the money core. A half-translated UI would be worse for users than a
+  consistent one.
 - **Per-instance rate limiting.** Vercel may run several instances, so the
   in-memory limiter is defence in depth, not a global quota. Vercel's own
   platform limits remain the outer bound.
