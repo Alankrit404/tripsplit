@@ -190,7 +190,7 @@
     class:translate-x-full={!panelOpen}
     class:translate-x-0={panelOpen}
   >
-    <main class="flex min-h-full flex-col px-5 py-8 sm:px-10">
+    <main id="main-content" class="flex min-h-full flex-col px-5 py-8 sm:px-10">
       <div class="flex items-center justify-between">
         <Logo class="lg:hidden" />
       </div>

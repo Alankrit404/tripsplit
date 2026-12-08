@@ -98,12 +98,22 @@
   }
 
   onMount(() => {
-    const interval = window.setInterval(refresh, 4500);
+    // Poll only while the tab is visible; background tabs waste requests and
+    // battery. Coming back to the tab triggers an immediate refresh.
+    const tick = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    const interval = window.setInterval(tick, 4500);
     const onFocus = () => refresh();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
     window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.clearInterval(interval);
       window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   });
 
@@ -232,6 +242,7 @@
         <button
           type="button"
           onclick={() => (tab = item.key)}
+          aria-current={active ? "page" : undefined}
           class={cn(
             "relative inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium transition",
             active ? "text-teal" : "text-ink-soft hover:text-ink",
@@ -264,7 +275,7 @@
     </div>
   </nav>
 
-  <main class="mx-auto max-w-6xl px-3 pb-28 pt-4 sm:px-6 sm:pb-12 sm:pt-6">
+  <main id="main-content" class="mx-auto max-w-6xl px-3 pb-28 pt-4 sm:px-6 sm:pb-12 sm:pt-6">
     {#if tripState.trip.status === "closed"}
       <div class="mb-4 flex items-center gap-2.5 rounded-xl border border-coral/20 bg-coral-soft px-3.5 py-2.5">
         <Lock class="size-4 shrink-0 m3-balance-owe" />
@@ -349,6 +360,7 @@
         <button
           type="button"
           onclick={() => (tab = item.key)}
+          aria-current={active ? "page" : undefined}
           class={cn(
             "relative flex flex-col items-center gap-0.5 py-2 text-[9px] font-medium transition",
             active ? "text-teal" : "text-ink-soft",

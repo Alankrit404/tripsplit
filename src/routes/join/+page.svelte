@@ -22,6 +22,7 @@
   </header>
 
   <main
+    id="main-content"
     class="mx-auto grid max-w-5xl gap-10 px-5 pb-20 pt-6 sm:px-6 lg:grid-cols-2 lg:items-center lg:pt-14"
   >
     <div>

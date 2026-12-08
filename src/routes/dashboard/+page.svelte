@@ -68,7 +68,7 @@
     </div>
   {/snippet}
 
-  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+  <main id="main-content" class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div>
         <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-soft">

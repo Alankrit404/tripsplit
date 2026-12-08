@@ -405,3 +405,25 @@ dialog::backdrop {
   html { scroll-behavior: auto; }
   * { transition: none; }
 }
+
+/* Keyboard users can bypass the header and jump straight to page content. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 9999px;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  padding: 0.55rem 1rem;
+  font-weight: 600;
+  transition: transform 120ms ease;
+}
+.skip-link:focus-visible { transform: translateY(0); }
+
+/* A single visible focus ring across links, buttons, inputs and dialogs. */
+:where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}

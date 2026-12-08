@@ -20,7 +20,7 @@
       </a>
     </div>
   </header>
-  <main class="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6">
+  <main id="main-content" class="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6">
     <div class="max-w-2xl">
       <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-soft">
         New trip
