@@ -39,6 +39,20 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 
 ---
 
+## Problem statement alignment
+
+| What the brief asks for | How TripSplit delivers it |
+| --- | --- |
+| Plan a multi-stop group trip | Unlimited stops, per-leg travel modes, dates/times, notes, Leaflet map and server-side geocoding |
+| Split shared expenses fairly | Equal or exact splits in integer paise, paid-by tracking, categories, notes, edit/delete with an audit trail |
+| Handle friends joining late or leaving early | Per-member join/leave windows, date-aware eligibility, admin overrides for individual expenses |
+| Settle the group with minimal friction | Live balances, minimum-transaction settlement, payment ledger and UPI one-tap handoff |
+| Keep everyone accountable | Roles, activity feed, immutable history for leavers, close/finalise with reopen |
+| Low-friction onboarding | Display name + username + password (no email), or guest join with a 6-character code |
+| Go beyond the basics | Gemini trip planner, four Material 3 themes, dark mode, responsive mobile layout, CSV/PDF reports |
+
+---
+
 ## Features
 
 ### Route planning
@@ -125,21 +139,25 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 
 ## Screenshots
 
-| Landing | Trip overview |
+| Landing / sign-up | Trip overview |
 | --- | --- |
-| ![Landing page](docs/screenshots/landing.png) | ![Trip overview](docs/screenshots/overview.png) |
+| ![Landing page with the sign-up panel open](docs/screenshots/landing.png) | ![Trip overview with route map, spend and settlement](docs/screenshots/overview.png) |
+
+| AI trip planner | Route builder |
+| --- | --- |
+| ![Plan tab powered by Gemini](docs/screenshots/plan.png) | ![Route builder with map, stops and leg modes](docs/screenshots/route.png) |
 
 | Expenses | Settlement |
 | --- | --- |
-| ![Expenses](docs/screenshots/expenses.png) | ![Balances](docs/screenshots/balances.png) |
+| ![Expenses grouped by day with filters](docs/screenshots/expenses.png) | ![Balances with UPI payee hints and minimum transfers](docs/screenshots/balances.png) |
 
-| Report | Mobile |
+| Report | Themes |
 | --- | --- |
-| ![Report](docs/screenshots/report.png) | ![Mobile](docs/screenshots/mobile.png) |
+| ![Trip report with category and day charts](docs/screenshots/report.png) | ![Four Material 3 themes and light/dark mode](docs/screenshots/themes.png) |
 
-| Route builder |
+| Mobile |
 | --- |
-| ![Route builder](docs/screenshots/route.png) |
+| ![Mobile trip overview at 390 px](docs/screenshots/mobile.png) |
 
 ---
 
@@ -304,7 +322,7 @@ Open [http://localhost:5173](http://localhost:5173) and create an account with j
 npm test
 ```
 
-**41 tests pass** across five suites, covering:
+**55 tests pass** across six suites, covering:
 
 - username normalization and case/whitespace-insensitive matching,
 - rupee ⇄ paise conversion and formatting,
@@ -318,6 +336,18 @@ npm test
 - UPI intent building, amount formatting and VPA validation.
 
 The money logic is pure TypeScript and never calls an LLM.
+
+---
+
+## Security
+
+- Passwords are hashed with **bcrypt**; sessions are signed JWTs in `HttpOnly`, `SameSite=Lax` cookies that are `Secure` in production.
+- Every write route re-checks the session, trip membership, role and trip status on the server. Client-side checks are UX only.
+- All request bodies pass through **Zod** schemas; database access is parameterised through Drizzle.
+- Baseline headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS) and a small per-IP rate limiter protect auth and AI endpoints.
+- Login answers are constant-shape and compare a dummy hash for unknown usernames, reducing timing-based account enumeration.
+- `GEMINI_API_KEY`, `AUTH_SECRET` and database URLs live only in Vercel environment variables; `.env*` is gitignored and only `.env.example` is committed.
+- UPI support builds a standard `upi://pay` intent only — TripSplit never receives, holds or moves money.
 
 ---
 
