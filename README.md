@@ -389,7 +389,8 @@ The money logic is pure TypeScript and never calls an LLM.
 | `npm run check` | 0 errors, 0 warnings |
 | `npm test` | 101 tests across 9 suites |
 | `npm run test:coverage` | 97.55% lines, 96.28% statements |
-| Lighthouse on `/`, `/signup`, `/join` | Accessibility 100, Best Practices 100, SEO 100 |
+| Lighthouse on `/` | Performance 100 desktop / 99 mobile, Accessibility 100, Best Practices 100, SEO 100 |
+| Lighthouse on `/signup`, `/join` | Accessibility 100, Best Practices 100, SEO 100 |
 
 ---
 
