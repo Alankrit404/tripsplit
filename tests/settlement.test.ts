@@ -101,4 +101,24 @@ describe("buildSettlement", () => {
   it("rejects unbalanced input", () => {
     expect(() => buildSettlement([{ memberId: "a", netMinor: -10 }])).toThrow();
   });
+
+  it("uses the greedy fallback for groups larger than the exact limit", () => {
+    const balances: BalanceInput[] = [
+      ...Array.from({ length: 6 }, (_, index) => ({
+        memberId: `d${index}`,
+        netMinor: -1000,
+      })),
+      ...Array.from({ length: 6 }, (_, index) => ({
+        memberId: `c${index}`,
+        netMinor: 900,
+      })),
+      { memberId: "c-remainder", netMinor: 600 },
+    ];
+
+    const transfers = buildSettlement(balances);
+    expect(transfers).toHaveLength(12);
+    for (const value of applyTransfers(balances, transfers).values()) {
+      expect(value).toBe(0);
+    }
+  });
 });

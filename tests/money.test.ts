@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, parseAmountToMinor, splitEqual, validateExactShares } from "../src/lib/money";
+import {
+  formatMoney,
+  minorToInput,
+  parseAmountToMinor,
+  splitEqual,
+  validateExactShares,
+} from "../src/lib/money";
 
 describe("parseAmountToMinor", () => {
   it("parses rupees and paise without floating point", () => {
@@ -59,5 +65,40 @@ describe("formatMoney", () => {
   it("formats INR from minor units", () => {
     expect(formatMoney(240000, "INR")).toContain("2,400");
     expect(formatMoney(240050, "INR")).toContain("2,400.50");
+  });
+
+  it("falls back to a plain string for an unknown currency", () => {
+    expect(formatMoney(1000, "ZZ")).toBe("ZZ 10.00");
+  });
+});
+
+describe("minorToInput", () => {
+  it("round-trips amounts for form inputs", () => {
+    expect(minorToInput(0)).toBe("0");
+    expect(minorToInput(500)).toBe("5");
+    expect(minorToInput(12345)).toBe("123.45");
+    expect(minorToInput(-150)).toBe("-1.50");
+  });
+
+  it("is the inverse of parseAmountToMinor", () => {
+    for (const value of ["0.01", "1", "99.99", "1234.5"]) {
+      expect(minorToInput(parseAmountToMinor(value))).toBe(
+        value.includes(".") ? String(Number(value).toFixed(2)).replace(/\.00$/, "") : value,
+      );
+    }
+  });
+});
+
+describe("splitEqual validation", () => {
+  it("rejects fractional totals and negative counts", () => {
+    expect(() => splitEqual(1.5, 2)).toThrow();
+    expect(() => splitEqual(100, -1)).toThrow();
+  });
+});
+
+describe("validateExactShares validation", () => {
+  it("rejects empty and negative share lists", () => {
+    expect(() => validateExactShares(100, [])).toThrow();
+    expect(() => validateExactShares(100, [100, -1])).toThrow();
   });
 });

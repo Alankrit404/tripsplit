@@ -322,18 +322,30 @@ Open [http://localhost:5173](http://localhost:5173) and create an account with j
 npm test
 ```
 
-**55 tests pass** across six suites, covering:
+**101 tests pass** across nine suites, covering:
 
 - username normalization and case/whitespace-insensitive matching,
-- rupee ⇄ paise conversion and formatting,
+- rupee ⇄ paise conversion, formatting and input parsing,
 - equal split largest-remainder rounding (including 3-way and 7-way cases),
-- exact split validation,
+- exact split validation, including missing, extra and zero shares,
 - eligibility windows for late joiners and early leavers,
-- admin overrides,
+- admin overrides and rejection of non-admin overrides,
 - net balance calculation with payments,
 - settlement minimality, zero-sum partitioning and the greedy fallback,
 - rejection when balances do not sum to zero,
+- IST date keys, multi-day ranges and `datetime-local` round-trips,
+- API error mapping (`ApiError`, `ZodError`, `MoneyError`, unexpected),
 - UPI intent building, amount formatting and VPA validation.
+
+```bash
+npm test               # unit tests
+npm run test:coverage  # V8 coverage for the domain core
+npm run verify         # type-check + tests + production build
+```
+
+The same commands are the full pre-deploy gate. The module map, authorisation
+matrix and money invariants live in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 The money logic is pure TypeScript and never calls an LLM.
 
@@ -348,6 +360,17 @@ The money logic is pure TypeScript and never calls an LLM.
 - Login answers are constant-shape and compare a dummy hash for unknown usernames, reducing timing-based account enumeration.
 - `GEMINI_API_KEY`, `AUTH_SECRET` and database URLs live only in Vercel environment variables; `.env*` is gitignored and only `.env.example` is committed.
 - UPI support builds a standard `upi://pay` intent only — TripSplit never receives, holds or moves money.
+
+---
+
+## Accessibility
+
+- Every page has exactly one `<main>` landmark, and "Skip to content" is the first focusable element.
+- A single visible `:focus-visible` ring covers links, buttons, inputs, tabs and dialogs.
+- Motion respects `prefers-reduced-motion`; layout is responsive from small phones up.
+- Trip tabs expose `aria-current`; icon-only controls carry labels and password visibility buttons announce their state.
+- Forms use native labels, `autocomplete`, `required`/`minlength` and helper text, so password managers and screen readers work without custom widgets.
+- The marketing surface uses a contrast-safe accent, and Lighthouse accessibility is verified at 100 on the public pages.
 
 ---
 
@@ -373,6 +396,7 @@ src/
     types.ts             shared state and domain types
 scripts/seed.ts          optional sample data
 tests/                   Vitest suites
+docs/ARCHITECTURE.md     layers, authorisation matrix, money invariants, trade-offs
 ```
 
 ---

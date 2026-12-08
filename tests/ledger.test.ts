@@ -25,6 +25,10 @@ describe("late joiners and early leavers", () => {
       isEligibleAt({ joinedAt: joined, leftAt: left }, new Date("2026-12-03T13:00:00+05:30")),
     ).toBe(true);
   });
+
+  it("rejects an invalid expense date rather than guessing", () => {
+    expect(isEligibleAt({ joinedAt: joined }, "not-a-date")).toBe(false);
+  });
 });
 
 describe("computeBalances", () => {
