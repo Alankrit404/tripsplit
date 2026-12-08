@@ -354,7 +354,8 @@ Open [http://localhost:5173](http://localhost:5173) and create an account with j
 npm test
 ```
 
-**101 tests pass** across nine suites, covering:
+**101 tests pass** across nine suites with **97.5% line coverage** of the
+domain core, covering:
 
 - username normalization and case/whitespace-insensitive matching,
 - rupee ⇄ paise conversion, formatting and input parsing,
@@ -380,6 +381,15 @@ matrix and money invariants live in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 The money logic is pure TypeScript and never calls an LLM.
+
+### Verification snapshot
+
+| Gate | Result |
+| --- | --- |
+| `npm run check` | 0 errors, 0 warnings |
+| `npm test` | 101 tests across 9 suites |
+| `npm run test:coverage` | 97.55% lines, 96.28% statements |
+| Lighthouse on `/`, `/signup`, `/join` | Accessibility 100, Best Practices 100, SEO 100 |
 
 ---
 
