@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "leaflet/dist/leaflet.css";
   import { MapPin } from "@lucide/svelte";
   import { untrack } from "svelte";
   import type { StateStop } from "$lib/types";
