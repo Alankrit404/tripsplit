@@ -1,3 +1,13 @@
+/**
+ * Material 3 theme switcher.
+ *
+ * Each theme is a seed colour; the CSS derives the full token palette from it
+ * with `color-mix`, so adding a scheme does not mean duplicating dozens of
+ * colours. The choice is written to <html data-theme data-mode> by the inline
+ * script in app.html before first paint, which avoids a flash of the wrong
+ * theme, and persisted to localStorage with a safe fallback when storage is
+ * blocked.
+ */
 export const themes = [
   { id: "atlas", label: "Atlas Teal", seed: "#006A6A" },
   { id: "cobalt", label: "Cobalt Transit", seed: "#355CA8" },

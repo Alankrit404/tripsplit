@@ -37,6 +37,16 @@ const CATEGORIES: Category[] = [
   "other",
 ];
 
+/**
+ * The single read model for a trip screen.
+ *
+ * Everything the UI needs — members, stops, legs, expenses with their shares,
+ * payments, activity, balances and the settlement plan — is assembled here in
+ * one place so the client never has to recompute money or reconcile state.
+ * Balances are derived from the immutable expense/share/payment rows on every
+ * request; nothing is cached, so two phones polling at the same time always
+ * converge on the same numbers.
+ */
 export async function buildTripState(access: TripAccess): Promise<TripState> {
   const { trip, member: me } = access;
 
@@ -155,6 +165,9 @@ export async function buildTripState(access: TripAccess): Promise<TripState> {
 
   const stateBalances: StateBalance[] = balances;
 
+  // Settlement is derived, not stored. If a data bug ever makes the balances
+  // non-zero-sum, keep the page usable and log rather than failing the whole
+  // dashboard — the raw balances are still shown and can be inspected.
   let settlement: StateTransfer[] = [];
   try {
     settlement = buildSettlement(

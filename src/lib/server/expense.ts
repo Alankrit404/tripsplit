@@ -25,6 +25,16 @@ export type ResolvedShare = {
   isOverride: boolean;
 };
 
+/**
+ * Turn "who was there" into "who owes what" for a single expense.
+ *
+ * The join/leave window is the core rule: a member is only charged for an
+ * expense dated inside their stay. Admins may explicitly override that for a
+ * specific person (for example a friend who booked a hotel before joining),
+ * and the override is stored on the share so reports can show why it exists.
+ * Exact splits are validated to sum to the total in integer paise; equal
+ * splits use largest-remainder so the shares always add up exactly.
+ */
 export function resolveShares(input: ResolveSharesInput): ResolvedShare[] {
   const memberOrder = new Map(input.members.map((member, index) => [member.id, index]));
   const memberIds = new Set(input.members.map((member) => member.id));

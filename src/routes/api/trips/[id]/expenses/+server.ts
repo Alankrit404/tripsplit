@@ -43,6 +43,8 @@ export const POST: RequestHandler = ({ request, cookies, params }) =>
       isAdmin: access.isAdmin,
     });
 
+    // The expense and its shares are written together. A partial write would
+    // leave money that nobody owes, so this must be one transaction.
     const expenseId = await db.transaction(async (tx) => {
       const [created] = await tx
         .insert(expenses)

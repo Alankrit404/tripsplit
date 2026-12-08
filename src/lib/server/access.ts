@@ -18,6 +18,14 @@ export type TripAccess = {
   isAdmin: boolean;
 };
 
+/**
+ * Every trip route starts here. Authentication and authorisation are layered
+ * so a handler cannot forget a check: is there a session, does the trip exist,
+ * is the caller a member. Membership alone is not enough to write — handlers
+ * also call assertActiveMember / assertTripOpen / assertAdmin /
+ * assertCanEditExpense depending on the operation. Client-side checks are
+ * treated as UX only and carry no authority.
+ */
 export async function getTripAccess(cookies: Cookies, tripId: string): Promise<TripAccess> {
   const user = await getCurrentUser(cookies);
   if (!user) throw new ApiError(401, "Please sign in to continue");

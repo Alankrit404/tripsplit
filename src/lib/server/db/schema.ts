@@ -13,6 +13,15 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
+/**
+ * Drizzle schema — the source of truth for the Postgres shape.
+ *
+ * Money columns are integer minor units (`*_minor`), never floats. Membership
+ * uses a soft `leftAt` timestamp instead of deleting rows, so historical
+ * expenses keep pointing at a real member and balances stay reproducible.
+ * `email` is optional because signup only needs a username; guests have no
+ * password hash at all.
+ */
 export const memberRoleEnum = pgEnum("member_role", ["admin", "member"]);
 export const splitTypeEnum = pgEnum("split_type", ["equal", "exact"]);
 export const expenseCategoryEnum = pgEnum("expense_category", [

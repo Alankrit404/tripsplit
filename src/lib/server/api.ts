@@ -1,6 +1,12 @@
 import { ZodError, type ZodType } from "zod";
 import { MoneyError } from "$lib/money";
 
+/**
+ * One error shape for the whole API. Handlers throw ApiError / ZodError /
+ * MoneyError and `handle` converts them into a JSON `{ error }` response with
+ * the right status; unexpected errors are logged server-side and returned as a
+ * generic 500 so stack traces and SQL never reach the browser.
+ */
 export class ApiError extends Error {
   status: number;
 

@@ -481,6 +481,16 @@ export type AssistantRequest = {
   interactionId?: string | null;
 };
 
+/**
+ * One assistant turn, bounded to five model/tool rounds.
+ *
+ * Every reply is grounded in live trip data (buildTripContext) plus pre-fetched
+ * Wikivoyage/Wikipedia reference material, so the model spends its tokens on
+ * judgement rather than recall. The model may call tools, but it can never
+ * write to the database: propose_stops only returns cards that a traveller has
+ * to accept. If the interaction thread expired we retry once from scratch; if
+ * the model produces no text we still return a useful fallback.
+ */
 export async function askAssistant(request: AssistantRequest): Promise<AssistantReply> {
   const ai = getGemini();
   const proposals: AssistantProposal[] = [];

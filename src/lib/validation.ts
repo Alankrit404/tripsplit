@@ -1,3 +1,11 @@
+/**
+ * Request-body contracts for every write endpoint.
+ *
+ * Zod runs on the server for every mutation, so a malformed or hand-crafted
+ * request fails with a 400 before it can reach SQL. The transforms are part of
+ * the contract rather than the UI: names are collapsed to single spaces and
+ * usernames are lowercased, so " Aman.S " and "aman.s" resolve to one account.
+ */
 import { z } from "zod";
 import { normalizeName } from "$lib/names";
 import { isValidUpiId } from "$lib/upi";

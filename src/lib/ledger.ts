@@ -48,9 +48,14 @@ export type PaymentLine = {
 };
 
 /**
+ * net = paid - consumed + settlementDelta
+ *
  * net > 0  -> this member is owed money
  * net < 0  -> this member owes money
- * A recorded payment from A to B moves both balances towards zero.
+ * A recorded payment from A to B moves both balances towards zero: the payer's
+ * net rises by the amount, the receiver's falls by it. Keeping payments in the
+ * same equation means the balance view, settlement plan and reports all share
+ * one definition of "who owes whom".
  */
 export function computeBalances(
   memberIds: string[],
