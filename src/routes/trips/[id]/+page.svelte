@@ -7,6 +7,7 @@
 
 <svelte:head>
   <title>{data.state.trip.name} · TripSplit</title>
+  <meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
 <TripShell initialState={data.state} />

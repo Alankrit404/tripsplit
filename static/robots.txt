@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /trips
+Disallow: /api/
+
+Sitemap: https://tripsplit-pi-six.vercel.app/sitemap.xml

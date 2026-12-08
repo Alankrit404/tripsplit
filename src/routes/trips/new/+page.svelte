@@ -6,6 +6,7 @@
 
 <svelte:head>
   <title>Plan a trip · TripSplit</title>
+  <meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
 <div class="min-h-screen">

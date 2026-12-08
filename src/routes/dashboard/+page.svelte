@@ -25,6 +25,7 @@
 
 <svelte:head>
   <title>Your trips · TripSplit</title>
+  <meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
 <div class="min-h-screen">
