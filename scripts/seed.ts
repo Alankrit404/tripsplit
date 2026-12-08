@@ -49,6 +49,7 @@ async function main() {
       .insert(users)
       .values({
         name: person.name,
+        username: person.name.toLowerCase().replace(/\s+/g, "."),
         email: person.email,
         passwordHash,
         avatarColor: person.color,
@@ -57,6 +58,7 @@ async function main() {
         target: users.email,
         set: {
           name: person.name,
+          username: person.name.toLowerCase().replace(/\s+/g, "."),
           passwordHash,
           avatarColor: person.color,
         },
@@ -389,6 +391,7 @@ async function main() {
   console.log(`Total spend: ₹${(Number(totalRows[0]?.total ?? 0) / 100).toLocaleString("en-IN")}`);
   console.log(`Join code: ${JOIN_CODE}`);
   console.log(`Sample password for all sample accounts: ${SAMPLE_PASSWORD}`);
+  console.log(`Sample usernames: ${PEOPLE.map((person) => person.key).join(", ")}`);
 
   await pg.end();
 }

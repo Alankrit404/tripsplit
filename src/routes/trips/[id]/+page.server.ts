@@ -8,7 +8,7 @@ import { buildTripState } from "$lib/server/state";
 
 export const load: PageServerLoad = async ({ cookies, params }) => {
   const user = await getCurrentUser(cookies);
-  if (!user) redirect(303, `/login?next=/trips/${params.id}`);
+  if (!user) redirect(303, `/?next=/trips/${params.id}`);
 
   const [trip] = await db.select().from(trips).where(eq(trips.id, params.id)).limit(1);
   if (!trip) error(404, "Trip not found");

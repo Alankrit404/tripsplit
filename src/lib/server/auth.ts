@@ -8,6 +8,17 @@ import { users, type User } from "$lib/server/db/schema";
 export const SESSION_COOKIE = "tripsplit_session";
 const SESSION_DAYS = 30;
 
+// The options used to delete a cookie must match the ones used to set it.
+// SvelteKit otherwise defaults the deletion cookie to `Secure` on any
+// non-localhost host, which browsers reject over plain HTTP (for example when
+// testing the dev server from a phone over the LAN).
+const SESSION_COOKIE_OPTIONS = {
+  httpOnly: true,
+  sameSite: "lax",
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+} as const;
+
 function secretKey(): Uint8Array {
   const secret = env.AUTH_SECRET;
   if (!secret) throw new Error("AUTH_SECRET is not set");
@@ -23,16 +34,13 @@ export async function createSession(cookies: Cookies, userId: string): Promise<v
     .sign(secretKey());
 
   cookies.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
+    ...SESSION_COOKIE_OPTIONS,
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   });
 }
 
 export async function destroySession(cookies: Cookies): Promise<void> {
-  cookies.delete(SESSION_COOKIE, { path: "/" });
+  cookies.delete(SESSION_COOKIE, SESSION_COOKIE_OPTIONS);
 }
 
 export async function getSessionUserId(cookies: Cookies): Promise<string | null> {

@@ -206,7 +206,7 @@
     <div class="mt-4 rounded-xl border border-line p-4">
       <p class="text-xs font-semibold">What happens next</p>
       <ol class="mt-2 space-y-1.5 text-xs leading-relaxed text-ink-soft">
-        <li>1. You are the admin. Share the 7-character trip code.</li>
+        <li>1. You are the admin. Share the 6-character trip code.</li>
         <li>2. Everyone joins from their phone — accounts are optional.</li>
         <li>3. Log expenses as you go. The ledger handles late joiners.</li>
       </ol>

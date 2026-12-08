@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChevronDown, Pencil, Plus, Receipt, Search, Trash2, Users } from "@lucide/svelte";
+  import { ChevronDown, Pencil, Plus, Search, Trash2, Users } from "@lucide/svelte";
   import { toast } from "svelte-sonner";
   import { api } from "$lib/client";
   import { dayKey, formatDateTime, relativeDayLabel } from "$lib/format";
@@ -364,9 +364,4 @@
       <Plus class="size-4" /> Add expense
     </Button>
   </div>
-  {#if tripState.expenses.length > 0}
-    <p class="flex items-center justify-center gap-1.5 pb-2 text-[11px] text-ink-soft">
-      <Receipt class="size-3" /> Totals are stored in paise, so they never drift.
-    </p>
-  {/if}
-</div>
+  </div>

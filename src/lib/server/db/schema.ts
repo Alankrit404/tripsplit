@@ -38,18 +38,21 @@ export const users = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     name: text("name").notNull(),
+    username: text("username"),
     email: text("email"),
     passwordHash: text("password_hash"),
     isGuest: boolean("is_guest").notNull().default(false),
     avatarColor: text("avatar_color").notNull().default("teal"),
+    // Optional UPI VPA used to build one-tap payment links for trip mates.
+    upiId: text("upi_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     uniqueIndex("users_email_uq").on(t.email),
-    // Registered accounts log in with their name, so it must be unique among
-    // password users. Guests (no password) may share a display name.
-    uniqueIndex("users_login_name_uq")
-      .on(sql`lower(regexp_replace(btrim(name), '\\s+', ' ', 'g'))`)
+    // The username is the login identifier, so it must be unique among
+    // password users. Display names can repeat. Guests have no username.
+    uniqueIndex("users_login_username_uq")
+      .on(sql`lower(regexp_replace(btrim(username), '\\s+', ' ', 'g'))`)
       .where(sql`password_hash is not null`),
   ],
 );
@@ -89,6 +92,7 @@ export const tripMembers = pgTable(
     role: memberRoleEnum("role").notNull().default("member"),
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
     leftAt: timestamp("left_at", { withTimezone: true }),
+    removedAt: timestamp("removed_at", { withTimezone: true }),
   },
   (t) => [
     uniqueIndex("trip_members_trip_user_uq").on(t.tripId, t.userId),

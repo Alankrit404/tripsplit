@@ -33,8 +33,10 @@ export type StateMember = {
   role: Role;
   joinedAt: string;
   leftAt: string | null;
+  removedAt: string | null;
   isActive: boolean;
   avatarColor: string;
+  upiId: string | null;
 };
 
 export type StateStop = {
@@ -116,6 +118,8 @@ export type TripState = {
     name: string;
     role: Role;
     isActive: boolean;
+    removedAt: string | null;
+    upiId: string | null;
   };
   members: StateMember[];
   stops: StateStop[];
@@ -131,6 +135,24 @@ export type TripState = {
     perCategory: { category: ExpenseCategory; amountMinor: number }[];
   };
   serverTime: string;
+};
+
+export type PlaceKind = "sight" | "food" | "stay" | "activity" | "transport" | "other";
+
+export type AssistantProposal = {
+  id: string;
+  name: string;
+  kind: PlaceKind;
+  reason: string;
+  notes: string | null;
+  lat: number | null;
+  lng: number | null;
+};
+
+export type AssistantReply = {
+  message: string;
+  proposals: AssistantProposal[];
+  interactionId: string | null;
 };
 
 export type TripSummary = {
@@ -151,12 +173,12 @@ export const CATEGORY_META: Record<
   ExpenseCategory,
   { label: string; color: string; emoji: string }
 > = {
-  stay: { label: "Stay", color: "#0f766e", emoji: "🏨" },
-  food: { label: "Food", color: "#f97316", emoji: "🍛" },
-  transport: { label: "Transport", color: "#2563eb", emoji: "🚕" },
-  activities: { label: "Activities", color: "#8b5cf6", emoji: "🎟️" },
-  shopping: { label: "Shopping", color: "#ec4899", emoji: "🛍️" },
-  other: { label: "Other", color: "#64748b", emoji: "🧾" },
+  stay: { label: "Stay", color: "#355CA8", emoji: "🏨" },
+  food: { label: "Food", color: "#D97706", emoji: "🍛" },
+  transport: { label: "Transport", color: "#00796B", emoji: "🚕" },
+  activities: { label: "Activities", color: "#7E57C2", emoji: "🎟️" },
+  shopping: { label: "Shopping", color: "#C2185B", emoji: "🛍️" },
+  other: { label: "Other", color: "#607D8B", emoji: "🧾" },
 };
 
 export const MODE_META: Record<
@@ -172,12 +194,12 @@ export const MODE_META: Record<
 };
 
 export const AVATAR_STYLES: Record<string, { bg: string; text: string }> = {
-  teal: { bg: "bg-teal-100", text: "text-teal-800" },
-  coral: { bg: "bg-rose-100", text: "text-rose-700" },
-  amber: { bg: "bg-amber-100", text: "text-amber-800" },
-  indigo: { bg: "bg-indigo-100", text: "text-indigo-700" },
-  emerald: { bg: "bg-emerald-100", text: "text-emerald-700" },
-  sky: { bg: "bg-sky-100", text: "text-sky-700" },
-  rose: { bg: "bg-pink-100", text: "text-pink-700" },
-  violet: { bg: "bg-violet-100", text: "text-violet-700" },
+  teal: { bg: "bg-primary-container", text: "text-on-primary-container" },
+  coral: { bg: "bg-secondary-container", text: "text-on-secondary-container" },
+  amber: { bg: "bg-tertiary-container", text: "text-on-tertiary-container" },
+  indigo: { bg: "bg-primary-container", text: "text-on-primary-container" },
+  emerald: { bg: "bg-secondary-container", text: "text-on-secondary-container" },
+  sky: { bg: "bg-tertiary-container", text: "text-on-tertiary-container" },
+  rose: { bg: "bg-primary-container", text: "text-on-primary-container" },
+  violet: { bg: "bg-secondary-container", text: "text-on-secondary-container" },
 };

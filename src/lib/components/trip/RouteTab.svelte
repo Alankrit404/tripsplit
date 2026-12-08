@@ -7,6 +7,7 @@
     MapPin,
     Pencil,
     Plus,
+    Sparkles,
     Trash2,
   } from "@lucide/svelte";
   import { toast } from "svelte-sonner";
@@ -24,9 +25,11 @@
   let {
     tripState,
     refresh,
+    onAskAi,
   }: {
     tripState: TripState;
     refresh: () => Promise<unknown>;
+    onAskAi?: (stop: StateStop) => void;
   } = $props();
 
   let stopOpen = $state(false);
@@ -74,6 +77,11 @@
     }
   }
 
+  function askAi(stop?: StateStop) {
+    const target = stop ?? tripState.stops[tripState.stops.length - 1];
+    if (target) onAskAi?.(target);
+  }
+
   function stayLabel(stop: StateStop): string | null {
     if (!stop.arriveAt || !stop.departAt) return null;
     const stayMin = Math.round(
@@ -97,15 +105,22 @@
           .toLocaleString("en-IN")} km
       </p>
     </div>
-    <Button
-      onclick={() => {
-        editingStop = null;
-        stopOpen = true;
-      }}
-      class="hidden sm:inline-flex"
-    >
-      <Plus class="size-4" /> Add stop
-    </Button>
+    <div class="flex items-center gap-2">
+      {#if onAskAi && tripState.stops.length > 0}
+        <Button variant="secondary" onclick={() => askAi()} class="hidden sm:inline-flex">
+          <Sparkles class="size-4" /> Ask AI
+        </Button>
+      {/if}
+      <Button
+        onclick={() => {
+          editingStop = null;
+          stopOpen = true;
+        }}
+        class="hidden sm:inline-flex"
+      >
+        <Plus class="size-4" /> Add stop
+      </Button>
+    </div>
   </div>
 
   <TripMap stops={tripState.stops} height={220} />
@@ -144,7 +159,7 @@
                   {#if isFirst}<Badge tone="teal">Start</Badge>{/if}
                   {#if isLast}<Badge tone="coral">Finish</Badge>{/if}
                   {#if !stop.lat}
-                    <span class="inline-flex items-center gap-0.5 text-[10px] text-amber-700">
+                    <span class="inline-flex items-center gap-0.5 text-[10px] text-on-tertiary-container">
                       <MapPin class="size-2.5" /> no map pin
                     </span>
                   {/if}
@@ -173,6 +188,17 @@
                 {/if}
               </div>
               <div class="flex shrink-0 items-center gap-0.5">
+                {#if onAskAi}
+                  <button
+                    type="button"
+                    onclick={() => askAi(stop)}
+                    class="grid size-7 place-items-center rounded-lg text-teal transition hover:bg-teal-soft"
+                    aria-label={`Ask AI about ${stop.name}`}
+                    title="Ask AI about this stop"
+                  >
+                    <Sparkles class="size-3.5" />
+                  </button>
+                {/if}
                 <button
                   type="button"
                   onclick={() => reorder(stop.id, -1)}
@@ -206,7 +232,7 @@
                   type="button"
                   onclick={() => removeStop(stop)}
                   disabled={tripState.stops.length <= 2 || busy !== null}
-                  class="grid size-7 place-items-center rounded-lg text-ink-soft transition hover:bg-coral-soft hover:text-red-600 disabled:opacity-25"
+                  class="grid size-7 place-items-center rounded-lg text-ink-soft transition hover:bg-secondary-container hover:text-[var(--sem-owe-text)] disabled:opacity-25"
                   aria-label={`Remove ${stop.name}`}
                 >
                   <Trash2 class="size-3.5" />

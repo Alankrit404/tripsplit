@@ -23,12 +23,14 @@
     tripState,
     refresh,
     onOpenMembers,
+    onLeave,
   }: {
     open: boolean;
     onClose: () => void;
     tripState: TripState;
     refresh: () => Promise<unknown>;
     onOpenMembers: () => void;
+    onLeave: () => void;
   } = $props();
 
   const isAdmin = $derived(tripState.me.role === "admin");
@@ -197,6 +199,11 @@
         <Button variant="secondary" size="sm" onclick={onOpenMembers}>
           <Users class="size-3.5" /> Manage members
         </Button>
+        {#if tripState.me.isActive}
+          <Button variant="secondary" size="sm" onclick={onLeave}>
+            <DoorOpen class="size-3.5" /> Leave trip
+          </Button>
+        {/if}
         {#if isAdmin}
           <Button
             variant={tripState.trip.status === "closed" ? "primary" : "secondary"}
@@ -219,19 +226,14 @@
       </p>
     </div>
 
-    {#if tripState.me.isActive}
-      <div class="rounded-xl border border-line p-3.5">
-        <p class="flex items-center gap-1.5 text-xs font-semibold">
-          <DoorOpen class="size-3.5 text-coral" /> Leaving the trip
-        </p>
-        <p class="mt-1 text-[11px] leading-relaxed text-ink-soft">
-          You can leave from the members list. Your history stays in the ledger, but future
-          expenses won't include you. Only an admin can add you back.
-        </p>
-      </div>
-    {:else}
-      <p class="rounded-xl bg-coral-soft px-3.5 py-3 text-[11px] text-[#b3423a]">
-        You have left this trip. Ask an admin to re-add you if you need to make changes.
+    {#if !tripState.me.isActive}
+      <p class="rounded-xl m3-balance-owe-bg m3-balance-owe px-3.5 py-3 text-[11px]">
+        {#if tripState.me.removedAt}
+          You were removed from this trip. Only an admin can add you back.
+        {:else}
+          You have left this trip. You can rejoin anytime with the trip code, or an admin can add
+          you back.
+        {/if}
       </p>
     {/if}
   </div>

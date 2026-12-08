@@ -49,7 +49,9 @@ export async function buildTripState(access: TripAccess): Promise<TripState> {
       role: tripMembers.role,
       joinedAt: tripMembers.joinedAt,
       leftAt: tripMembers.leftAt,
+      removedAt: tripMembers.removedAt,
       avatarColor: users.avatarColor,
+      upiId: users.upiId,
     })
     .from(tripMembers)
     .innerJoin(users, eq(users.id, tripMembers.userId))
@@ -64,8 +66,10 @@ export async function buildTripState(access: TripAccess): Promise<TripState> {
     role: row.role,
     joinedAt: row.joinedAt.toISOString(),
     leftAt: row.leftAt?.toISOString() ?? null,
+    removedAt: row.removedAt?.toISOString() ?? null,
     isActive: row.leftAt === null,
     avatarColor: row.avatarColor,
+    upiId: row.upiId,
   }));
 
   const stopRows = await db
@@ -244,6 +248,8 @@ export async function buildTripState(access: TripAccess): Promise<TripState> {
       name: access.user.name,
       role: me.role,
       isActive: me.leftAt === null,
+      removedAt: me.removedAt?.toISOString() ?? null,
+      upiId: access.user.upiId,
     },
     members,
     stops: stateStops,

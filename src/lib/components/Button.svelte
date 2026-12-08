@@ -32,18 +32,19 @@
 
   const variants: Record<Variant, string> = {
     primary:
-      "bg-teal text-white hover:bg-teal-dark shadow-sm shadow-teal/20 disabled:bg-teal/50",
+      "bg-primary text-on-primary hover:brightness-110 shadow-sm shadow-primary/20 disabled:bg-primary/50",
     secondary:
-      "bg-white text-ink border border-line hover:border-ink/20 hover:bg-sand/60 shadow-sm",
-    ghost: "bg-transparent text-ink-soft hover:bg-ink/5 hover:text-ink",
-    danger: "bg-coral-soft text-red-700 hover:bg-coral/20",
-    coral: "bg-coral text-white hover:bg-[#e05a50] shadow-sm shadow-coral/25",
+      "bg-surface-lowest text-on-surface border border-outline-variant hover:border-outline hover:bg-surface-container shadow-sm",
+    ghost:
+      "bg-transparent text-on-surface-variant hover:bg-surface-container hover:text-on-surface",
+    danger: "m3-balance-owe-bg m3-balance-owe hover:brightness-95",
+    coral: "bg-tertiary text-on-tertiary hover:brightness-110 shadow-sm shadow-tertiary/25",
   };
 
   const sizes: Record<Size, string> = {
-    sm: "h-9 px-3 text-sm gap-1.5 rounded-xl",
-    md: "h-11 px-4 text-sm gap-2 rounded-xl",
-    lg: "h-12 px-5 text-base gap-2 rounded-2xl",
+    sm: "h-9 px-4 text-sm gap-1.5 rounded-full",
+    md: "h-11 px-5 text-sm gap-2 rounded-full",
+    lg: "h-12 px-6 text-base gap-2 rounded-full",
   };
 </script>
 
@@ -54,7 +55,7 @@
   {title}
   disabled={disabled || loading}
   class={cn(
-    "inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal/30 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
     variants[variant],
     sizes[size],
     className,

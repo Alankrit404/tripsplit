@@ -6,8 +6,8 @@
   import { inputClass, labelClass } from "$lib/ui";
   import Button from "$lib/components/Button.svelte";
 
-  let { next = "/dashboard" }: { next?: string } = $props();
-  let name = $state("");
+  let { next = "/dashboard", onSwitch }: { next?: string; onSwitch?: () => void } = $props();
+  let username = $state("");
   let password = $state("");
   let showPassword = $state(false);
   let loading = $state(false);
@@ -18,7 +18,7 @@
     try {
       await api("/api/auth/login", {
         method: "POST",
-        body: JSON.stringify({ name, password }),
+        body: JSON.stringify({ username, password }),
       });
       toast.success("Welcome back");
       await goto(next, { invalidateAll: true });
@@ -31,17 +31,17 @@
 
 <form onsubmit={submit} class="space-y-4">
   <div>
-    <label for="name" class={labelClass}>Name</label>
+    <label for="username" class={labelClass}>Username</label>
     <!-- svelte-ignore a11y_autofocus -->
     <input
-      id="name"
+      id="username"
       type="text"
       autocomplete="username"
       autofocus
       required
-      placeholder="The name you signed up with"
+      placeholder="Your username"
       class={inputClass}
-      bind:value={name}
+      bind:value={username}
     />
   </div>
   <div>
@@ -71,6 +71,12 @@
   </Button>
   <p class="text-center text-sm text-ink-soft">
     New to TripSplit?{" "}
-    <a href="/signup" class="font-semibold text-teal hover:underline">Create an account</a>
+    {#if onSwitch}
+      <button type="button" onclick={onSwitch} class="font-semibold text-teal hover:underline">
+        Create an account
+      </button>
+    {:else}
+      <a href="/signup" class="font-semibold text-teal hover:underline">Create an account</a>
+    {/if}
   </p>
 </form>

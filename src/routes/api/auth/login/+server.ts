@@ -14,7 +14,7 @@ export const POST: RequestHandler = ({ request, cookies }) =>
     if (!parsed.success) {
       throw new ApiError(401, "Name or password is incorrect");
     }
-    const { name, password } = parsed.data;
+    const { username, password } = parsed.data;
 
     const [user] = await db
       .select()
@@ -22,7 +22,7 @@ export const POST: RequestHandler = ({ request, cookies }) =>
       .where(
         and(
           isNotNull(users.passwordHash),
-          sql`lower(regexp_replace(btrim(${users.name}), '\\s+', ' ', 'g')) = ${loginKey(name)}`,
+          sql`lower(regexp_replace(btrim(${users.username}), '\\s+', ' ', 'g')) = ${loginKey(username)}`,
         ),
       )
       .limit(1);

@@ -4,8 +4,8 @@ export function normalizeName(value: string): string {
 }
 
 /**
- * Names are the login identifier. Matching is case-insensitive and ignores
- * repeated whitespace; the readable spelling is still stored on the user.
+ * Usernames are the login identifier. Matching is case-insensitive and ignores
+ * repeated whitespace; the readable display name is stored separately.
  */
 export function loginKey(value: string): string {
   return normalizeName(value).toLowerCase();

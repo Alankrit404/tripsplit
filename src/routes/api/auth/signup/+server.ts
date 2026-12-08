@@ -9,7 +9,7 @@ import { isUniqueViolation } from "$lib/server/db/errors";
 import { loginKey } from "$lib/names";
 import { signupSchema } from "$lib/validation";
 
-const nameTaken = "That name is already taken. Try another name or sign in.";
+const usernameTaken = "That username is already taken. Try another one.";
 
 export const POST: RequestHandler = ({ request, cookies }) =>
   handle(async () => {
@@ -21,11 +21,11 @@ export const POST: RequestHandler = ({ request, cookies }) =>
       .where(
         and(
           isNotNull(users.passwordHash),
-          sql`lower(regexp_replace(btrim(${users.name}), '\\s+', ' ', 'g')) = ${loginKey(data.name)}`,
+          sql`lower(regexp_replace(btrim(${users.username}), '\\s+', ' ', 'g')) = ${loginKey(data.username)}`,
         ),
       )
       .limit(1);
-    if (existing) throw new ApiError(409, nameTaken);
+    if (existing) throw new ApiError(409, usernameTaken);
 
     const passwordHash = await bcrypt.hash(data.password, 10);
 
@@ -35,12 +35,13 @@ export const POST: RequestHandler = ({ request, cookies }) =>
         .insert(users)
         .values({
           name: data.name,
+          username: data.username,
           passwordHash,
-          avatarColor: pickAvatarColor(loginKey(data.name)),
+          avatarColor: pickAvatarColor(loginKey(data.username)),
         })
         .returning();
     } catch (error) {
-      if (isUniqueViolation(error)) throw new ApiError(409, nameTaken);
+      if (isUniqueViolation(error)) throw new ApiError(409, usernameTaken);
       throw error;
     }
 

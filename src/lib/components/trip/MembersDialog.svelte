@@ -23,11 +23,13 @@
     onClose,
     tripState,
     refresh,
+    onLeave,
   }: {
     open: boolean;
     onClose: () => void;
     tripState: TripState;
     refresh: () => Promise<unknown>;
+    onLeave: () => void;
   } = $props();
 
   let busy = $state<string | null>(null);
@@ -79,14 +81,19 @@
             {#if member.role === "admin"}
               <Badge tone="gold"><Crown class="size-2.5" /> Admin</Badge>
             {/if}
-            {#if member.leftAt}<Badge tone="coral">Left</Badge>{/if}
+            {#if member.removedAt}
+            <Badge tone="coral">Removed</Badge>
+          {:else if member.leftAt}<Badge tone="coral">Left</Badge>
+          {/if}
           </div>
           <p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-[10px] text-ink-soft">
             <span class="inline-flex items-center gap-1">
               <CalendarDays class="size-2.5" /> joined {formatDate(member.joinedAt)}
             </span>
-            {#if member.leftAt}
-              <span>· left {formatDate(member.leftAt)}</span>
+            {#if member.removedAt}
+              <span>· removed {formatDate(member.removedAt)} · only an admin can add them back</span>
+            {:else if member.leftAt}
+              <span>· left {formatDate(member.leftAt)} · can rejoin with the code</span>
             {:else}
               <span>· still on the trip</span>
             {/if}
@@ -99,16 +106,7 @@
               size="sm"
               variant="ghost"
               class="h-8 text-[11px]"
-              loading={busy === `${member.id}leave`}
-              onclick={() => {
-                if (
-                  window.confirm(
-                    "Leave this trip? Your past expenses stay in the ledger, but you won't be charged for new ones.",
-                  )
-                ) {
-                  act(member.id, "leave", "You left the trip");
-                }
-              }}
+              onclick={onLeave}
             >
               <LogOut class="size-3" /> Leave
             </Button>
@@ -132,8 +130,12 @@
                 class="h-8 text-[11px]"
                 loading={busy === `${member.id}mark-left`}
                 onclick={() => {
-                  if (window.confirm(`Mark ${member.name} as having left the trip?`)) {
-                    act(member.id, "mark-left", `${member.name} marked as left`);
+                  if (
+                    window.confirm(
+                      `Remove ${member.name} from the trip? They can only be added back by an admin.`,
+                    )
+                  ) {
+                    act(member.id, "mark-left", `${member.name} removed from the trip`);
                   }
                 }}
               >
@@ -179,6 +181,11 @@
       Each member has a join time and an optional leave time. Expenses are only split with
       people whose window covers the expense date. An admin can override a specific expense
       when the group agrees.
+    </p>
+    <p class="mt-1.5 text-[11px] leading-relaxed text-ink-soft">
+      Members who <span class="font-semibold">leave</span> can rejoin anytime with the trip
+      code. Members an admin <span class="font-semibold">removes</span> can only be added back
+      by an admin.
     </p>
   </div>
 

@@ -41,7 +41,7 @@ export const POST: RequestHandler = ({ request, cookies }) =>
     }
 
     const [existing] = await db
-      .select({ id: tripMembers.id })
+      .select({ id: tripMembers.id, leftAt: tripMembers.leftAt, removedAt: tripMembers.removedAt })
       .from(tripMembers)
       .where(sql`${tripMembers.tripId} = ${trip.id} and ${tripMembers.userId} = ${user.id}`)
       .limit(1);
@@ -60,6 +60,26 @@ export const POST: RequestHandler = ({ request, cookies }) =>
         .where(eq(trips.id, trip.id));
 
       await logActivity(trip.id, user, "member-joined", `${user.name} joined the trip`);
+    } else if (existing.removedAt) {
+      // Removed by an admin: rejoining needs the admin, not the code.
+      throw new ApiError(
+        403,
+        "You were removed from this trip. Ask an admin to add you back.",
+      );
+    } else if (existing.leftAt) {
+      // Left on their own terms: the code brings them straight back,
+      // charged only from the moment they rejoin.
+      await db
+        .update(tripMembers)
+        .set({ leftAt: null, joinedAt: new Date() })
+        .where(eq(tripMembers.id, existing.id));
+
+      await db
+        .update(trips)
+        .set({ version: sql`${trips.version} + 1` })
+        .where(eq(trips.id, trip.id));
+
+      await logActivity(trip.id, user, "member-rejoined", `${user.name} rejoined the trip`);
     }
 
     await createSession(cookies, user.id);

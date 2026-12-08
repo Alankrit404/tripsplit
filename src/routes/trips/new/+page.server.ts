@@ -4,6 +4,6 @@ import { getCurrentUser } from "$lib/server/auth";
 
 export const load: PageServerLoad = async ({ cookies }) => {
   const user = await getCurrentUser(cookies);
-  if (!user) redirect(303, "/login?next=/trips/new");
+  if (!user) redirect(303, "/?next=/trips/new");
   return {};
 };

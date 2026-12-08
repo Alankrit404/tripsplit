@@ -6,7 +6,10 @@
   import { inputClass, labelClass } from "$lib/ui";
   import Button from "$lib/components/Button.svelte";
 
+  let { onSwitch }: { onSwitch?: () => void } = $props();
+
   let name = $state("");
+  let username = $state("");
   let password = $state("");
   let showPassword = $state(false);
   let loading = $state(false);
@@ -17,7 +20,7 @@
     try {
       await api("/api/auth/signup", {
         method: "POST",
-        body: JSON.stringify({ name, password }),
+        body: JSON.stringify({ name, username, password }),
       });
       toast.success("Account created");
       await goto("/dashboard", { invalidateAll: true });
@@ -30,17 +33,32 @@
 
 <form onsubmit={submit} class="space-y-4">
   <div>
-    <label for="name" class={labelClass}>Your name</label>
+    <label for="name" class={labelClass}>Name</label>
     <input
       id="name"
-      autocomplete="username"
+      autocomplete="name"
       required
+      maxlength={60}
       placeholder="Aman Sharma"
       class={inputClass}
       bind:value={name}
     />
+    <p class="mt-1.5 text-xs text-ink-soft">Your friends will see this name.</p>
+  </div>
+  <div>
+    <label for="username" class={labelClass}>Username</label>
+    <input
+      id="username"
+      autocomplete="username"
+      required
+      maxlength={30}
+      pattern="[a-zA-Z0-9._-]+"
+      placeholder="aman.sharma"
+      class={inputClass}
+      bind:value={username}
+    />
     <p class="mt-1.5 text-xs text-ink-soft">
-      Your friends will see this name. You'll also use it to sign in — no email needed.
+      Your unique username for signing in — no email needed.
     </p>
   </div>
   <div>
@@ -72,6 +90,12 @@
   </Button>
   <p class="text-center text-sm text-ink-soft">
     Already have an account?{" "}
-    <a href="/login" class="font-semibold text-teal hover:underline">Sign in</a>
+    {#if onSwitch}
+      <button type="button" onclick={onSwitch} class="font-semibold text-teal hover:underline">
+        Sign in
+      </button>
+    {:else}
+      <a href="/" class="font-semibold text-teal hover:underline">Sign in</a>
+    {/if}
   </p>
 </form>

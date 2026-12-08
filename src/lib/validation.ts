@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { normalizeName } from "$lib/names";
+import { isValidUpiId } from "$lib/upi";
 
 const dateOnly = z
   .string()
@@ -22,19 +23,44 @@ const accountName = z
   .max(60, "Keep your name under 60 characters")
   .transform(normalizeName);
 
+const username = z
+  .string()
+  .trim()
+  .min(1, "Pick a username")
+  .max(30, "Keep your username under 30 characters")
+  .regex(
+    /^[a-zA-Z0-9._-]+$/,
+    "Use only letters, numbers, dots, underscores and hyphens",
+  )
+  .transform((value) => value.toLowerCase());
+
 export const signupSchema = z.object({
   name: accountName,
+  username,
   password: z.string().min(8, "Use at least 8 characters").max(100),
 });
 
 export const loginSchema = z.object({
-  name: accountName,
+  username,
   password: z.string().min(1, "Enter your password"),
 });
 
 export const joinSchema = z.object({
   code: z.string().trim().min(4, "Enter the join code"),
   name: z.string().trim().min(1, "Tell us your name").max(60).optional(),
+});
+
+export const profileUpdateSchema = z.object({
+  upiId: z
+    .union([z.string(), z.null()])
+    .transform((value) => {
+      if (value === null) return null;
+      const trimmed = value.trim();
+      return trimmed.length > 0 ? trimmed : null;
+    })
+    .refine((value) => value === null || isValidUpiId(value), {
+      message: "Enter a valid UPI ID like name@okhdfcbank",
+    }),
 });
 
 const tripBase = z.object({
@@ -131,4 +157,13 @@ export const closeTripSchema = z.object({
 
 export const geocodeSchema = z.object({
   q: z.string().trim().min(2).max(120),
+});
+
+export const assistantSchema = z.object({
+  message: z
+    .string()
+    .trim()
+    .min(1, "Ask the assistant something")
+    .max(1200, "Keep your question under 1,200 characters"),
+  interactionId: z.string().trim().min(1).max(200).nullable().optional(),
 });

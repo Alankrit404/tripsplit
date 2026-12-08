@@ -226,9 +226,6 @@
   {open}
   {onClose}
   title={expense ? "Edit expense" : "Add an expense"}
-  description={expense
-    ? "Changes update everyone's balance instantly."
-    : "Log what was spent. Everyone eligible for that date is included by default."}
   size="lg"
 >
   <form id="expense-form" onsubmit={submit} class="space-y-4">
@@ -299,7 +296,7 @@
           onchange={() => changeSpentAt(spentAt)}
         />
         {#if !inTripRange}
-          <p class="mt-1 flex items-center gap-1 text-[11px] text-amber-700">
+          <p class="mt-1 flex items-center gap-1 text-[11px] text-on-tertiary-container">
             <AlertTriangle class="size-3" /> Outside the trip dates
           </p>
         {/if}
@@ -362,7 +359,7 @@
             <span class="min-w-0 flex-1">
               <span class="block truncate text-sm font-medium text-ink">{member.name}</span>
               {#if reason}
-                <span class="flex items-center gap-1 text-[10px] text-amber-700">
+                <span class="flex items-center gap-1 text-[10px] text-on-tertiary-container">
                   <AlertTriangle class="size-2.5" /> {reason} · not eligible
                 </span>
               {:else}
@@ -404,16 +401,11 @@
             {formatMoney(amountMinor, tripState.trip.currency)}
           </span>
         </div>
-      {:else}
-        <p class="mt-2 text-[11px] text-ink-soft">
-          Equal splits round to the paisa — the first people in the list absorb the extra paisa,
-          so the total always matches exactly.
-        </p>
       {/if}
 
       {#if overrideIds.length > 0}
         <p
-          class="mt-2 flex items-start gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-800"
+          class="mt-2 flex items-start gap-1.5 rounded-lg bg-tertiary-container px-3 py-2 text-[11px] leading-relaxed text-on-tertiary-container"
         >
           <AlertTriangle class="mt-0.5 size-3 shrink-0" />
           {isAdmin

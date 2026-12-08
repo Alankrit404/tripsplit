@@ -63,7 +63,7 @@
           You can also join from your dashboard.
         {:else}
           Already have an account?{" "}
-          <a href="/login" class="font-semibold text-teal hover:underline">Sign in</a>
+          <a href="/" class="font-semibold text-teal hover:underline">Sign in</a>
         {/if}
       </p>
     </div>

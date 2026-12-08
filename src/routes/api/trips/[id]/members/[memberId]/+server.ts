@@ -55,12 +55,20 @@ export const PATCH: RequestHandler = ({ request, cookies, params }) =>
 
     switch (data.action) {
       case "leave":
-      case "mark-left":
+        // Self-leave: the member keeps the right to rejoin with the trip code.
         values.leftAt = now;
+        values.removedAt = null;
         message = `${target.name} left the trip`;
+        break;
+      case "mark-left":
+        // Admin removal: only an admin can add this member back.
+        values.leftAt = now;
+        values.removedAt = now;
+        message = `${target.name} was removed from the trip`;
         break;
       case "mark-active":
         values.leftAt = null;
+        values.removedAt = null;
         message = `${target.name} was marked active again`;
         break;
       case "promote":

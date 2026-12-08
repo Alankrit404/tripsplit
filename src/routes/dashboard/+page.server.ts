@@ -8,7 +8,7 @@ import type { TripSummary } from "$lib/types";
 
 export const load: PageServerLoad = async ({ cookies }) => {
   const user = await getCurrentUser(cookies);
-  if (!user) redirect(303, "/login?next=/dashboard");
+  if (!user) redirect(303, "/?next=/dashboard");
 
   const rows = await db
     .select({
@@ -36,7 +36,7 @@ export const load: PageServerLoad = async ({ cookies }) => {
   }));
 
   return {
-    user: { name: user.name, avatarColor: user.avatarColor },
+    user: { name: user.name, avatarColor: user.avatarColor, upiId: user.upiId },
     summaries,
   };
 };

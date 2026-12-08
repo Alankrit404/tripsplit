@@ -11,18 +11,19 @@ TripSplit is a collaborative group-trip planner built for the messy reality of t
 
 **Live app:** [tripsplit-pi-six.vercel.app](https://tripsplit-pi-six.vercel.app) · **Source:** [github.com/Alankrit404/tripsplit](https://github.com/Alankrit404/tripsplit)
 
-> Create an account with a name and a password. No email is needed.
+> Create an account with a display name, a unique username and a password. No email is needed.
 
 ---
 
 ## 60-second tour
 
-1. **Create an account.** Pick a name and a password. Your name is your login; there is no email step.
+1. **Create an account.** Pick a display name, a unique username and a password. You sign in with your username; there is no email step.
 2. **Plan a trip.** Add the route, dates and as many stops as you need, with a travel mode for every leg.
 3. **Invite the group.** Share the join code or link. Friends can join as guests with just a name, or sign in to their own account.
 4. **Add expenses as they happen.** Eligible members are pre-checked from their join date; late joiners are never charged for days before they arrived.
-5. **Open Balances.** See who paid, who consumed and the smallest set of transfers that clears every debt. Record payments as they happen.
+5. **Open Balances.** See who paid, who consumed and the smallest set of transfers that clears every debt. Pay a trip mate in one tap with UPI, then record the payment.
 6. **Open Report** for category and day charts, paid-vs-consumed, CSV and print/PDF. **Finalise** closes the trip and makes it read-only until reopened.
+7. **Ask the Plan tab.** Get a day-by-day itinerary grounded in your real route, dates and budget, and add any suggestion to the route with one tap.
 
 ---
 
@@ -47,6 +48,22 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 - Leaflet route map with numbered stops, automatically fitted bounds.
 - Dates, arrival/departure times, computed duration of stay and free-text notes per stop.
 
+### AI trip assistant
+- A **Plan** tab that reads the live trip — route, dates, traveller counts, stop notes and spend — before it answers.
+- Ask for things to see, places to eat, nearby gems, or a day-by-day plan.
+- Powered by **Google Gemini** (`gemini-3.5-flash-lite` by default, configurable with `GEMINI_MODEL`); the API key stays server-side.
+- Suggestions arrive as cards with **Add stop**; nothing is written to the trip until a member confirms.
+- Grounded with free data: Wikivoyage city guides, Wikipedia geosearch for nearby landmarks, and Photon for coordinates.
+- Per-stop **Ask AI** button on the route jumps straight into a focused question.
+- Chat threads survive tab switches for the session; a failed or expired thread starts fresh automatically.
+- Without `GEMINI_API_KEY`, the Plan tab explains that the assistant is not configured and the rest of the app works normally.
+
+### Themes and appearance
+- Four **Material 3** colour schemes: Atlas Teal, Cobalt Transit, Terracotta Horizon, and Pine & Moss.
+- Light and dark mode for every scheme, switchable from the account menu on any screen.
+- A dedicated theme switcher on the dashboard, plus one-tap dark-mode toggles.
+- Choices are saved per device in `localStorage` and applied before first paint, so there is no theme flash.
+
 ### Expenses
 - Equal or exact splits, entered in rupees and stored in paise.
 - Paid-by member selector, category, date/time, notes.
@@ -62,6 +79,14 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 - Record real payments between members; they adjust balances without changing the trip total.
 - Closed trips are read-only until reopened.
 
+### UPI payments
+- Add a UPI ID once from **Your profile**; it is visible only to signed-in members of your trips.
+- People who owe you get a **Pay via UPI** button that opens any UPI app with the payee, amount and a trip note prefilled.
+- Copy a UPI ID in one tap when a payment link is not practical.
+- TripSplit never handles or holds money — it only builds a standard `upi://pay` intent.
+- If you leave the app to pay, the transfer is remembered for 24 hours and the Balances tab asks whether it went through when you return.
+- Recording the resulting payment still goes through the normal ledger, so balances stay auditable.
+
 ### Report
 - Category donut and day-wise spend chart (hand-rolled SVG, no chart library).
 - Paid vs consumed table, biggest expense, highest day/category.
@@ -73,12 +98,16 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 - Real-time-ish sync: the open trip polls every 4.5 seconds and refreshes when the tab regains focus.
 - Activity feed (who added what, who joined/left, payments).
 - Admin tools: edit trip, close/reopen, promote/demote, mark members left/active.
+- Members can leave and rejoin with the trip code; history stays in the ledger and future expenses exclude them while they are away.
 
 ---
 
 ## Extra features beyond the brief
 
-- **Name + password accounts** — no email address is collected or required.
+- **Username + password accounts** — display names can repeat, sign-in is case-insensitive, and no email address is collected or required.
+- **Four Material 3 themes and light/dark mode**, saved per device.
+- **UPI handoff** — one-tap `upi://pay` links with the payee, amount and trip note prefilled; TripSplit never touches the money.
+- **Profile settings** for display name and UPI ID, reachable from the account menu.
 - **Live route map** with numbered stops and a dashed route line, plus server-side geocoding through OpenStreetMap.
 - **Payment ledger** — record real transfers and see them applied to balances, with payment history.
 - **Minimum-transaction settlement plan**, copyable to the group chat.
@@ -89,6 +118,7 @@ Most expense splitters assume everyone was on the trip from day one. TripSplit t
 - A friendly error boundary and a branded 404 page.
 - **Admin overrides** per share, recorded on the split row.
 - **Computed stop duration**, leg distance/time/cost and daily spend totals.
+- **Gemini-powered AI trip planner** that suggests real places and hands them to the route as one-tap cards.
 
 ---
 
@@ -187,12 +217,13 @@ The sample trip (5 people, 12 expenses, ₹37,350) settles in **4 transfers**:
 ## Stack
 
 - **SvelteKit 2** with **Svelte 5** runes, Vite 7 and TypeScript
-- **Tailwind CSS 4** with a custom teal/coral design system
+- **Tailwind CSS 4** with a Material 3 token system, four colour themes and light/dark modes
 - **PostgreSQL on Neon** + **Drizzle ORM** (`postgres.js`, pooled endpoint, `prepare: false`)
-- **JWT cookie auth** with `jose`, passwords hashed with `bcryptjs`; accounts are name + password, with no email required
+- **JWT cookie auth** with `jose`, passwords hashed with `bcryptjs`; accounts are display name + unique username + password, with no email required
 - Server-rendered pages with a small JSON API, client polling for live state
 - **Leaflet** + OpenStreetMap tiles, `@lucide/svelte` icons, `svelte-sonner` toasts
-- **Vitest** for money, split and settlement tests
+- **Google Gemini** (`@google/genai`) for the server-side trip planner, grounded with Wikivoyage, Wikipedia and Photon
+- **Vitest** for money, split, settlement, username and UPI tests
 - Hand-rolled SVG charts; no paid APIs and no chart library
 
 ---
@@ -224,9 +255,12 @@ Fill in:
 DATABASE_URL="postgresql://...-pooler.../neondb?sslmode=require"
 DATABASE_URL_UNPOOLED="postgresql://.../neondb?sslmode=require"
 AUTH_SECRET="$(openssl rand -hex 32)"
+GEMINI_API_KEY="your-ai-studio-key"
 ```
 
-`DATABASE_URL` should be the pooled Neon endpoint; `DATABASE_URL_UNPOOLED` is used for schema pushes. On some Linux setups where the system resolver refuses `*.neon.tech`, set `LOCAL_DNS_FIX=1` (the app then resolves through a public DNS server for database connections only).
+`DATABASE_URL` should be the pooled Neon endpoint; `DATABASE_URL_UNPOOLED` is used for schema pushes. On local networks whose system resolver refuses `*.neon.tech`, the database client automatically resolves Neon hosts through public DNS.
+
+`GEMINI_API_KEY` comes from [Google AI Studio](https://aistudio.google.com/apikey) and works on the free tier; billing is not required. The key is only read server-side. `GEMINI_MODEL` is optional and defaults to `gemini-3.5-flash-lite`. Without a key, the rest of the app works and the Plan tab explains that the assistant is not configured.
 
 ### 4. Schema and optional sample data
 
@@ -240,7 +274,7 @@ To load a sample Rajasthan trip with five people, twelve expenses and a four-tra
 npm run db:seed
 ```
 
-The seed is idempotent for its own sample rows: it deletes and recreates that trip, its members, stops, expenses and payments. It prints the sample password and join code, and the sample accounts can sign in with their names like any other account.
+The seed is idempotent for its own sample rows: it deletes and recreates that trip, its members, stops, expenses and payments. It prints the sample password, usernames and join code, and the sample accounts can sign in with their usernames (for example `aman.sharma`).
 
 ### 5. Run
 
@@ -270,9 +304,9 @@ Open [http://localhost:5173](http://localhost:5173) and create an account with j
 npm test
 ```
 
-**26 tests pass**, covering:
+**41 tests pass** across five suites, covering:
 
-- name-based account matching (case and whitespace insensitive),
+- username normalization and case/whitespace-insensitive matching,
 - rupee ⇄ paise conversion and formatting,
 - equal split largest-remainder rounding (including 3-way and 7-way cases),
 - exact split validation,
@@ -280,7 +314,8 @@ npm test
 - admin overrides,
 - net balance calculation with payments,
 - settlement minimality, zero-sum partitioning and the greedy fallback,
-- rejection when balances do not sum to zero.
+- rejection when balances do not sum to zero,
+- UPI intent building, amount formatting and VPA validation.
 
 The money logic is pure TypeScript and never calls an LLM.
 
@@ -291,15 +326,17 @@ The money logic is pure TypeScript and never calls an LLM.
 ```
 src/
   routes/
-    api/                 auth, trips, stops, legs, expenses, payments, geocode
+    api/                 auth, profile, trips, stops, legs, expenses, payments, assistant, geocode
     trips/[id]/          server load + the live trip shell
     trips/new/           create a trip
     dashboard/           trip list, create and join
-    login/, signup/, join/
+    signup/, join/       account creation and guest join (sign-in lives on /)
   lib/
-    components/          Svelte UI primitives and auth/join components
-    components/trip/     overview, route, expenses, balances, report, dialogs
-    server/              auth, access control, state builder, DB, activity
+    components/          Svelte UI primitives, auth, theme and profile components
+    components/trip/     overview, route, plan, expenses, balances, report, dialogs
+    server/              auth, access control, state builder, DB, activity, AI assistant
+    upi.ts               UPI intent builder and pending-payment memory
+    theme.svelte.ts      theme catalogue and persistence
     money.ts             paise conversion, formatting, split maths
     settlement.ts        minimum-transaction engine
     ledger.ts            eligibility and balance derivation
@@ -316,8 +353,9 @@ The app is deployed on Vercel with a Neon Postgres database. The GitHub reposito
 
 1. Import the repository into Vercel.
 2. Set `DATABASE_URL`, `DATABASE_URL_UNPOOLED` and `AUTH_SECRET` for Production and Preview.
-3. Deploy. The build command is `npm run build`.
-4. Run `npm run db:push` and `npm run db:seed` once against the production database.
+3. Optionally set `GEMINI_API_KEY` (and `GEMINI_MODEL`) to enable the Plan tab's AI assistant. Everything else works without it.
+4. Deploy. The build command is `npm run build`.
+5. Run `npm run db:push` and `npm run db:seed` once against the production database.
 
 No secrets are committed. `.env.local` is gitignored; `.env.example` documents the required variables.
 
@@ -329,9 +367,10 @@ The Vercel adapter in `svelte.config.js` pins functions to `sin1` (Singapore) an
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| `POST` | `/api/auth/signup` | Create an account with name + password |
-| `POST` | `/api/auth/login` | Sign in with name + password |
+| `POST` | `/api/auth/signup` | Create an account with name, username + password |
+| `POST` | `/api/auth/login` | Sign in with username + password |
 | `POST` | `/api/auth/logout` | Clear the session |
+| `GET/PATCH` | `/api/profile` | Read profile / save a UPI ID |
 | `GET/POST` | `/api/trips` | List / create trips |
 | `GET/PATCH` | `/api/trips/[id]` | Full state / edit trip |
 | `POST` | `/api/trips/join` | Join by code |
@@ -339,11 +378,12 @@ The Vercel adapter in `svelte.config.js` pins functions to `sin1` (Singapore) an
 | `POST` | `/api/trips/[id]/stops` | Add a stop |
 | `PATCH/DELETE` | `/api/trips/[id]/stops/[stopId]` | Edit / remove |
 | `POST` | `/api/trips/[id]/stops/reorder` | Reorder all stops |
+| `POST` | `/api/trips/[id]/assistant` | Ask the AI trip assistant |
 | `PATCH` | `/api/trips/[id]/legs/[legId]` | Change leg mode/details |
 | `POST` | `/api/trips/[id]/expenses` | Add an expense |
 | `PUT/DELETE` | `/api/trips/[id]/expenses/[expenseId]` | Edit / delete |
 | `POST` | `/api/trips/[id]/payments` | Record a settlement payment |
-| `PATCH` | `/api/trips/[id]/members/[memberId]` | Leave, promote, mark left/active |
+| `PATCH` | `/api/trips/[id]/members/[memberId]` | Leave, remove, promote, mark active |
 | `GET` | `/api/geocode?q=` | Search places |
 
 Every write route validates the session, membership, role and trip status server-side. Client checks are only for UX.

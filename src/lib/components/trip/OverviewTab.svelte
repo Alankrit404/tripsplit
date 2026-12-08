@@ -14,7 +14,7 @@
   } from "@lucide/svelte";
   import { toast } from "svelte-sonner";
   import { copyText } from "$lib/client";
-  import { dayKey, formatDate, relativeDayLabel } from "$lib/format";
+  import { formatDate, relativeDayLabel } from "$lib/format";
   import { formatMoney } from "$lib/money";
   import { CATEGORY_META, type ExpenseCategory, type TripState } from "$lib/types";
   import Avatar from "$lib/components/Avatar.svelte";
@@ -33,13 +33,11 @@
     tripState,
     onAddExpense,
     onOpenMembers,
-    onOpenSettings,
     onGoTo,
   }: {
     tripState: TripState;
     onAddExpense: () => void;
     onOpenMembers: () => void;
-    onOpenSettings: () => void;
     onGoTo: (tab: TabKey) => void;
   } = $props();
 
@@ -47,18 +45,6 @@
   const myNet = $derived(myBalance?.netMinor ?? 0);
   const myPaid = $derived(myBalance?.paidMinor ?? 0);
   const activeMembers = $derived(tripState.members.filter((member) => !member.leftAt).length);
-  const today = dayKey(new Date());
-  const isUpcoming = $derived(today < tripState.trip.startDate);
-  const isComplete = $derived(today > tripState.trip.endDate);
-  const phaseLabel = $derived(
-    tripState.trip.status === "closed"
-      ? "Closed trip"
-      : isUpcoming
-        ? "Upcoming trip · pack your bags"
-        : isComplete
-          ? "Trip complete · settle up"
-          : `Live trip · ${relativeDayLabel(new Date().toISOString(), tripState.trip.startDate)}`,
-  );
   const nextStop = $derived(
     tripState.stops.find((stop) => {
       if (!stop.arriveAt) return false;
@@ -105,27 +91,32 @@
     <div class="relative">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div class="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50">
-            <span class="size-1.5 animate-pulse rounded-full bg-emerald-400"></span>
-            {phaseLabel}
-          </div>
-          <h2 class="mt-1.5 font-display text-3xl leading-tight sm:text-4xl">
+          <h2 class="font-display text-3xl leading-tight sm:text-4xl">
             {tripState.trip.name}
           </h2>
-          <p class="mt-1 flex items-center gap-1.5 text-xs text-white/60">
+          <p class="mt-1 flex items-center gap-1.5 text-xs text-on-primary/60">
             <MapPin class="size-3.5" /> {routeLine}
           </p>
         </div>
-        <button
-          type="button"
-          onclick={share}
-          class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/20"
-        >
-          <Copy class="size-3.5" /> Invite
-        </button>
+        <div class="flex items-center gap-2">
+          <span
+            class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 text-xs font-semibold text-white backdrop-blur"
+            title="Trip join code"
+          >
+            <span class="font-medium text-on-primary/60">Code</span>
+            <span class="font-mono font-bold tracking-[0.15em]">{tripState.trip.joinCode}</span>
+          </span>
+          <button
+            type="button"
+            onclick={share}
+            class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/20"
+          >
+            <Copy class="size-3.5" /> Invite
+          </button>
+        </div>
       </div>
 
-      <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/70">
+      <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-on-primary/70">
         <span class="inline-flex items-center gap-1.5">
           <CalendarDays class="size-3.5" /> {formatDate(tripState.trip.startDate)} –{" "}
           {formatDate(tripState.trip.endDate)}
@@ -145,31 +136,29 @@
 
       <div class="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <div class="rounded-xl bg-white/[0.07] p-3 backdrop-blur">
-          <p class="text-[9px] uppercase tracking-wide text-white/50">Total spent</p>
+          <p class="text-[9px] uppercase tracking-wide text-on-primary/50">Total spent</p>
           <p class="mt-0.5 text-lg font-semibold tabular-nums">
             {formatMoney(tripState.totals.totalMinor, tripState.trip.currency)}
           </p>
         </div>
         <div class="rounded-xl bg-white/[0.07] p-3 backdrop-blur">
-          <p class="text-[9px] uppercase tracking-wide text-white/50">
+          <p class="text-[9px] uppercase tracking-wide text-on-primary/50">
             {myNet >= 0 ? "You get back" : "You owe"}
           </p>
           <p
-            class={`mt-0.5 text-lg font-semibold tabular-nums ${
-              myNet >= 0 ? "text-emerald-300" : "text-coral"
-            }`}
+            class="mt-0.5 text-lg font-semibold tabular-nums text-on-primary"
           >
             {formatMoney(Math.abs(myNet), tripState.trip.currency)}
           </p>
         </div>
         <div class="rounded-xl bg-white/[0.07] p-3 backdrop-blur">
-          <p class="text-[9px] uppercase tracking-wide text-white/50">You paid</p>
+          <p class="text-[9px] uppercase tracking-wide text-on-primary/50">You paid</p>
           <p class="mt-0.5 text-lg font-semibold tabular-nums">
             {formatMoney(myPaid, tripState.trip.currency)}
           </p>
         </div>
         <div class="rounded-xl bg-white/[0.07] p-3 backdrop-blur">
-          <p class="text-[9px] uppercase tracking-wide text-white/50">Settle with</p>
+          <p class="text-[9px] uppercase tracking-wide text-on-primary/50">Settle with</p>
           <p class="mt-0.5 text-lg font-semibold tabular-nums">
             {tripState.settlement.length}
             {tripState.settlement.length === 1 ? "transfer" : "transfers"}
@@ -203,7 +192,7 @@
                   index === 0
                     ? "bg-teal text-white"
                     : index === tripState.stops.length - 1
-                      ? "bg-coral-soft text-[#b3423a]"
+                      ? "m3-balance-owe-bg m3-balance-owe"
                       : "bg-sand-dark text-ink-soft"
                 }`}
               >
@@ -451,18 +440,6 @@
           {/if}
         </div>
       </Card>
-
-      <div class="rounded-2xl border border-dashed border-line p-4">
-        <p class="text-[11px] font-semibold text-ink-soft">Trip settings</p>
-        <p class="mt-0.5 text-[11px] leading-relaxed text-ink-soft/80">
-          {tripState.me.role === "admin"
-            ? "Edit dates, close the trip for the final report, or manage who is still on it."
-            : "The admin controls trip dates and closing. You can still leave or rejoin."}
-        </p>
-        <Button size="sm" variant="secondary" onclick={onOpenSettings} class="mt-2.5 h-8">
-          Open settings
-        </Button>
-      </div>
     </div>
   </div>
 </div>

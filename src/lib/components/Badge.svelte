@@ -11,11 +11,11 @@
   }: { tone?: Tone; class?: string; children?: Snippet } = $props();
 
   const tones: Record<Tone, string> = {
-    neutral: "bg-sand-dark text-ink-soft",
-    teal: "bg-teal-soft text-teal-dark",
-    coral: "bg-coral-soft text-[#b3423a]",
-    gold: "bg-amber-50 text-amber-800",
-    green: "bg-emerald-50 text-emerald-700",
+    neutral: "bg-surface-container text-on-surface-variant",
+    teal: "bg-primary-container text-on-primary-container",
+    coral: "m3-balance-owe-bg m3-balance-owe",
+    gold: "bg-secondary-container text-on-secondary-container",
+    green: "m3-balance-owed-bg m3-balance-owed",
   };
 </script>
 

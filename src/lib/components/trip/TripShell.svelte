@@ -10,6 +10,7 @@
     Route as RouteIcon,
     Settings2,
     Share2,
+    Sparkles,
     UserRound,
     Wallet,
     Wifi,
@@ -17,26 +18,29 @@
   import { onMount } from "svelte";
   import { toast } from "svelte-sonner";
   import { copyText } from "$lib/client";
-  import { dayKey, formatDate, relativeDayLabel } from "$lib/format";
-  import type { StateExpense, TripState } from "$lib/types";
+  import { formatDate } from "$lib/format";
+  import type { StateExpense, StateStop, TripState } from "$lib/types";
   import { cn } from "$lib/utils";
   import Avatar from "$lib/components/Avatar.svelte";
   import Button from "$lib/components/Button.svelte";
   import AccountMenu from "$lib/components/AccountMenu.svelte";
   import OverviewTab from "$lib/components/trip/OverviewTab.svelte";
   import RouteTab from "$lib/components/trip/RouteTab.svelte";
+  import PlanTab from "$lib/components/trip/PlanTab.svelte";
   import ExpensesTab from "$lib/components/trip/ExpensesTab.svelte";
   import BalancesTab from "$lib/components/trip/BalancesTab.svelte";
   import ReportTab from "$lib/components/trip/ReportTab.svelte";
   import ExpenseDialog from "$lib/components/trip/ExpenseDialog.svelte";
   import MembersDialog from "$lib/components/trip/MembersDialog.svelte";
   import SettingsDialog from "$lib/components/trip/SettingsDialog.svelte";
+  import LeaveTripDialog from "$lib/components/trip/LeaveTripDialog.svelte";
 
-  type TabKey = "overview" | "route" | "expenses" | "balances" | "report";
+  type TabKey = "overview" | "route" | "plan" | "expenses" | "balances" | "report";
 
   const TABS: { key: TabKey; label: string; icon: typeof LayoutDashboard }[] = [
     { key: "overview", label: "Overview", icon: LayoutDashboard },
     { key: "route", label: "Route", icon: RouteIcon },
+    { key: "plan", label: "Plan", icon: Sparkles },
     { key: "expenses", label: "Expenses", icon: Receipt },
     { key: "balances", label: "Balances", icon: Wallet },
     { key: "report", label: "Report", icon: FileText },
@@ -52,6 +56,24 @@
   let editingExpense = $state<StateExpense | null>(null);
   let membersOpen = $state(false);
   let settingsOpen = $state(false);
+  let leaveOpen = $state(false);
+  let planPrompt = $state<string | null>(null);
+  let planMounted = $state(false);
+
+  $effect(() => {
+    if (tab === "plan") planMounted = true;
+  });
+
+  function askAboutStop(stop: StateStop) {
+    planPrompt = `Suggest places to visit, eat and stay around ${stop.name}. Build on what is already on our route.`;
+    tab = "plan";
+  }
+
+  function openLeave() {
+    membersOpen = false;
+    settingsOpen = false;
+    leaveOpen = true;
+  }
 
   // Re-sync if SvelteKit loads a different trip into the same component instance.
   $effect(() => {
@@ -125,14 +147,14 @@
             class={cn(
               "hidden items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide sm:inline-flex",
               tripState.trip.status === "closed"
-                ? "bg-coral-soft text-[#b3423a]"
-                : "bg-emerald-50 text-emerald-700",
+                ? "bg-tertiary-container text-on-tertiary-container"
+                : "bg-primary-container text-on-primary-container",
             )}
           >
             <span
               class={cn(
                 "size-1.5 rounded-full",
-                tripState.trip.status === "closed" ? "bg-coral" : "animate-pulse bg-emerald-500",
+                tripState.trip.status === "closed" ? "bg-tertiary" : "animate-pulse bg-primary",
               )}
             ></span>
             {tripState.trip.status === "closed" ? "Closed" : "Live"}
@@ -194,7 +216,11 @@
       >
         <Settings2 class="size-4" />
       </button>
-      <AccountMenu name={tripState.me.name} avatarColor={meMember?.avatarColor ?? "teal"} />
+      <AccountMenu
+        name={tripState.me.name}
+        avatarColor={meMember?.avatarColor ?? "teal"}
+        upiId={tripState.me.upiId}
+      />
     </div>
   </header>
 
@@ -241,15 +267,15 @@
   <main class="mx-auto max-w-6xl px-3 pb-28 pt-4 sm:px-6 sm:pb-12 sm:pt-6">
     {#if tripState.trip.status === "closed"}
       <div class="mb-4 flex items-center gap-2.5 rounded-xl border border-coral/20 bg-coral-soft px-3.5 py-2.5">
-        <Lock class="size-4 shrink-0 text-[#b3423a]" />
-        <p class="flex-1 text-[11px] leading-snug text-[#8f362f] sm:text-xs">
+        <Lock class="size-4 shrink-0 m3-balance-owe" />
+        <p class="flex-1 text-[11px] leading-snug m3-balance-owe sm:text-xs">
           This trip is closed and read-only. The report is marked final.
         </p>
         {#if tripState.me.role === "admin"}
           <button
             type="button"
             onclick={() => (settingsOpen = true)}
-            class="shrink-0 text-[11px] font-semibold text-[#8f362f] underline-offset-2 hover:underline"
+            class="shrink-0 text-[11px] font-semibold m3-balance-owe underline-offset-2 hover:underline"
           >
             Reopen
           </button>
@@ -258,11 +284,16 @@
     {/if}
 
     {#if !tripState.me.isActive}
-      <div class="mb-4 flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5">
-        <UserRound class="size-4 shrink-0 text-amber-700" />
-        <p class="text-[11px] leading-snug text-amber-800 sm:text-xs">
-          You have left this trip. You can still see everything, but only an admin can add you
-          back before you can add expenses.
+      <div class="mb-4 flex items-center gap-2.5 rounded-xl border border-outline-variant bg-tertiary-container px-3.5 py-2.5">
+        <UserRound class="size-4 shrink-0 text-on-tertiary-container" />
+        <p class="text-[11px] leading-snug text-on-tertiary-container sm:text-xs">
+          {#if tripState.me.removedAt}
+            You were removed from this trip. Only an admin can add you back.
+          {:else}
+            You have left this trip — rejoin anytime with the trip code, or ask an admin to add
+            you back.
+          {/if}
+          {" "}You can still see everything until then.
         </p>
       </div>
     {/if}
@@ -272,11 +303,10 @@
         {tripState}
         onAddExpense={openAdd}
         onOpenMembers={() => (membersOpen = true)}
-        onOpenSettings={() => (settingsOpen = true)}
         onGoTo={(next) => (tab = next)}
       />
     {:else if tab === "route"}
-      <RouteTab {tripState} refresh={refresh} />
+      <RouteTab {tripState} refresh={refresh} onAskAi={askAboutStop} />
     {:else if tab === "expenses"}
       <ExpensesTab {tripState} onAdd={openAdd} onEdit={openEdit} refresh={refresh} />
     {:else if tab === "balances"}
@@ -285,22 +315,17 @@
       <ReportTab {tripState} onOpenSettings={() => (settingsOpen = true)} />
     {/if}
 
-    <div
-      class="mt-6 flex flex-col items-center justify-between gap-1 border-t border-line/70 pt-4 text-[10px] text-ink-soft sm:flex-row"
-    >
-      <span>
-        {tripState.me.name} · {tripState.me.role === "admin" ? "Admin" : "Member"} ·{" "}
-        {dayKey(new Date()) < tripState.trip.startDate
-          ? "Upcoming trip"
-          : dayKey(new Date()) > tripState.trip.endDate
-            ? "Trip complete"
-            : relativeDayLabel(new Date().toISOString(), tripState.trip.startDate)}
-      </span>
-      <span class="flex items-center gap-1.5">
-        Synced every few seconds · join code{" "}
-        <span class="font-mono font-semibold tracking-wider">{tripState.trip.joinCode}</span>
-      </span>
-    </div>
+    {#if planMounted}
+      <div class={tab === "plan" ? "" : "hidden"}>
+        <PlanTab
+          {tripState}
+          {canEdit}
+          {refresh}
+          initialPrompt={planPrompt}
+          onPromptConsumed={() => (planPrompt = null)}
+        />
+      </div>
+    {/if}
   </main>
 
   {#if canEdit}
@@ -317,7 +342,7 @@
   <nav
     class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
   >
-    <div class="grid grid-cols-5">
+    <div class="grid grid-cols-6">
       {#each TABS as item (item.key)}
         {@const Icon = item.icon}
         {@const active = tab === item.key}
@@ -358,6 +383,7 @@
     onClose={() => (membersOpen = false)}
     {tripState}
     refresh={refresh}
+    onLeave={openLeave}
   />
   <SettingsDialog
     open={settingsOpen}
@@ -368,5 +394,12 @@
       settingsOpen = false;
       membersOpen = true;
     }}
+    onLeave={openLeave}
+  />
+  <LeaveTripDialog
+    open={leaveOpen}
+    onClose={() => (leaveOpen = false)}
+    {tripState}
+    refresh={refresh}
   />
 </div>
