@@ -422,6 +422,12 @@ dialog::backdrop {
 }
 .skip-link:focus-visible { transform: translateY(0); }
 
+/* On the dark marketing surface the tertiary role is too dark in light
+   themes; mixing it toward white keeps the accent above 3:1 contrast. */
+.text-accent-on-dark {
+  color: color-mix(in srgb, var(--md-tertiary) 55%, white);
+}
+
 /* A single visible focus ring across links, buttons, inputs and dialogs. */
 :where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--md-primary);

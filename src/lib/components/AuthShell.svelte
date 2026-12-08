@@ -32,7 +32,7 @@
   }
 </script>
 
-<div class="relative min-h-screen">
+<main id="main-content" class="relative min-h-screen">
   <!-- Marketing: covers the full page width until "Get started" is clicked. -->
   <aside
     class="relative flex min-h-screen flex-col justify-between overflow-x-hidden overflow-y-auto bg-ink p-6 text-white sm:p-10"
@@ -46,7 +46,7 @@
     <Logo class="relative [&_span]:text-white" />
     <div class="relative max-w-md py-10">
       <p class="font-display text-4xl leading-tight">
-        The trip was <span class="italic text-coral">great.</span>
+        The trip was <span class="italic text-accent-on-dark">great.</span>
         <br />
         The maths shouldn't be the hard part.
       </p>
@@ -190,7 +190,7 @@
     class:translate-x-full={!panelOpen}
     class:translate-x-0={panelOpen}
   >
-    <main id="main-content" class="flex min-h-full flex-col px-5 py-8 sm:px-10">
+    <div class="flex min-h-full flex-col px-5 py-8 sm:px-10">
       <div class="flex items-center justify-between">
         <Logo class="lg:hidden" />
       </div>
@@ -213,6 +213,6 @@
           </div>
         {/if}
       </div>
-    </main>
+    </div>
   </section>
-</div>
+</main>
